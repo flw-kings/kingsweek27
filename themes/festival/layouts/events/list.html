@@ -1,0 +1,15 @@
+{{ define "main" }}
+<div class="wrap section">
+  <h1>{{ .Title }}</h1>
+  <p>All publicly listed events, ordered by their start time.</p>
+  {{ $events := where .RegularPages "Params.listed" "eq" true }}
+  {{ $events = where $events "Params.status" "ne" "draft" }}
+  <div class="event-grid">
+    {{ range $events.ByParam "start" }}
+      {{ partial "event-card.html" . }}
+    {{ else }}
+      <p>No listed events yet.</p>
+    {{ end }}
+  </div>
+</div>
+{{ end }}

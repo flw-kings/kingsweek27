@@ -1,0 +1,13 @@
+{{ define "main" }}
+<div class="wrap section">
+  <h1>{{ .Title }}</h1>
+  {{ $pages := where .Pages "Params.listed" "eq" true }}
+  <div class="event-grid">
+    {{ range $pages.ByParam "start" }}
+      {{ partial "event-card.html" . }}
+    {{ else }}
+      <p>No listed events in this section.</p>
+    {{ end }}
+  </div>
+</div>
+{{ end }}

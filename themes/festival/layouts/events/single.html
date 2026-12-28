@@ -1,0 +1,43 @@
+{{ define "main" }}
+<article class="wrap section event-single">
+  <p><a href="{{ "events/" | relURL }}">← All events</a></p>
+
+  {{ if eq .Params.status "cancelled" }}
+    <p class="cancelled"><strong>This event has been cancelled.</strong></p>
+  {{ end }}
+
+  <h1>{{ .Title }}</h1>
+
+  {{ with .Params.start }}
+    <p><time datetime="{{ . }}">{{ dateFormat "Monday 2 January 2006, 15:04" . }}</time></p>
+  {{ end }}
+  {{ with .Params.end }}
+    <p>Ends at <time datetime="{{ . }}">{{ dateFormat "15:04" . }}</time>.</p>
+  {{ end }}
+  {{ with .Params.venue }}<p><strong>Venue:</strong> {{ . }}</p>{{ end }}
+
+  {{ with .Params.image }}
+    {{ with $.Resources.GetMatch . }}
+      <img class="event-image" src="{{ .RelPermalink }}" alt="{{ $.Params.image_alt | default "" }}">
+    {{ end }}
+  {{ end }}
+
+  <div class="prose">{{ .Content }}</div>
+
+  {{ if or .Params.ticketed .Params.price .Params.ticket_url .Params.ticket_notes }}
+    <aside class="tickets" aria-label="Ticket information">
+      <h2>Tickets and pricing</h2>
+      {{ if .Params.ticketed }}
+        <p><strong>Tickets required</strong></p>
+      {{ else }}
+        <p>No booking required.</p>
+      {{ end }}
+      {{ with .Params.price }}<p><strong>Price:</strong> {{ . }}</p>{{ end }}
+      {{ with .Params.ticket_url }}
+        <p><a class="button" href="{{ . }}">Get tickets</a></p>
+      {{ end }}
+      {{ with .Params.ticket_notes }}<p>{{ . }}</p>{{ end }}
+    </aside>
+  {{ end }}
+</article>
+{{ end }}

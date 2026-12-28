@@ -1,0 +1,3 @@
+name = "Festival"
+description = "A small local theme for the festival website"
+min_version = "0.128.0"

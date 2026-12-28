@@ -1,0 +1,24 @@
+:root {
+  --background: #fffdf8;
+  --surface: #ffffff;
+  --text: #17211b;
+  --muted: #536058;
+  --primary: #175d45;
+  --primary-contrast: #ffffff;
+  --accent: #f3d58a;
+  --link: #0d5c63;
+  --border: #d7ddd8;
+  --focus: #9c2c77;
+  --cancelled: #9d2235;
+
+  --font-body: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-heading: var(--font-body);
+  --font-display: var(--font-body);
+
+  --heading-weight: 750;
+  --heading-line-height: 1.15;
+  --body-line-height: 1.6;
+  --space: 1rem;
+  --content-width: 70rem;
+  --measure: 68ch;
+}

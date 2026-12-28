@@ -1,0 +1,37 @@
+{{ define "main" }}
+{{ $events := where site.RegularPages "Section" "events" }}
+{{ $events = where $events "Params.listed" "eq" true }}
+{{ $events = where $events "Params.status" "ne" "draft" }}
+{{ $featured := where $events "Params.featured" "eq" true }}
+
+<section class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Music, dance and performance</p>
+    <h1>{{ site.Title }}</h1>
+    <p>A simple starting point for the festival programme.</p>
+    <p><a class="button" href="{{ "events/" | relURL }}">View the timetable</a></p>
+  </div>
+</section>
+
+<div class="wrap section">
+  <h2>Featured events</h2>
+  {{ if $featured }}
+    <div class="event-grid">
+      {{ range $featured.ByParam "start" }}
+        {{ partial "event-card.html" . }}
+      {{ end }}
+    </div>
+  {{ else }}
+    <p>No featured events yet.</p>
+  {{ end }}
+</div>
+
+<div class="wrap section">
+  <h2>All events</h2>
+  <div class="event-grid">
+    {{ range $events.ByParam "start" }}
+      {{ partial "event-card.html" . }}
+    {{ end }}
+  </div>
+</div>
+{{ end }}

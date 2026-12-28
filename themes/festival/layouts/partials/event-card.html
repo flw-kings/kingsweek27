@@ -1,0 +1,14 @@
+<article class="event-card">
+  {{ if eq .Params.status "cancelled" }}
+    <p class="cancelled"><strong>Cancelled:</strong> this event will not take place.</p>
+  {{ end }}
+  <h3><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
+  {{ with .Params.start }}
+    <p class="event-meta">
+      <time datetime="{{ . }}">{{ dateFormat "Mon 2 Jan 2006, 15:04" . }}</time>
+    </p>
+  {{ end }}
+  {{ with .Params.venue }}<p class="event-meta">{{ . }}</p>{{ end }}
+  {{ with .Params.categories }}<p class="event-meta">{{ delimit . ", " }}</p>{{ end }}
+  {{ with .Params.summary }}<p>{{ . }}</p>{{ end }}
+</article>

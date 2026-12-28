@@ -1,0 +1,7 @@
+baseURL = "http://localhost:1313/"
+locale = "en-GB"
+title = "Festival 2026"
+theme = "festival"
+
+[taxonomies]
+  category = "categories"
