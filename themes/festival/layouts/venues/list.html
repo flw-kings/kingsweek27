@@ -1,0 +1,53 @@
+{{ define "main" }}
+<div class="wrap section">
+  <h1>{{ .Title }}</h1>
+
+  {{ with .Content }}
+    <div class="prose">{{ . }}</div>
+  {{ end }}
+
+  <p>
+    Publicly listed events grouped by venue. Events without a public venue
+    remain available in the
+    <a href="{{ "events/" | relURL }}">full timetable</a>.
+  </p>
+
+  {{ $events := where site.RegularPages "Section" "events" }}
+  {{ $events = where $events "Params.listed" "eq" true }}
+  {{ $events = where $events "Params.status" "ne" "draft" }}
+
+  {{ $venueNames := slice }}
+  {{ range $events }}
+    {{ with .Params.venue }}
+      {{ $venueNames = $venueNames | append . }}
+    {{ end }}
+  {{ end }}
+  {{ $venueNames = sort (uniq $venueNames) }}
+
+  {{ if $venueNames }}
+    <nav class="venue-index" aria-label="Venue shortcuts">
+      <ul>
+        {{ range $venueNames }}
+          <li><a href="#venue-{{ . | urlize }}">{{ . }}</a></li>
+        {{ end }}
+      </ul>
+    </nav>
+
+    {{ range $venueNames }}
+      {{ $venueName := . }}
+      {{ $venueEvents := where $events "Params.venue" "eq" $venueName }}
+
+      <section class="venue-section" id="venue-{{ $venueName | urlize }}">
+        <h2>{{ $venueName }}</h2>
+        <div class="event-grid">
+          {{ range $venueEvents.ByParam "start" }}
+            {{ partial "event-card.html" . }}
+          {{ end }}
+        </div>
+      </section>
+    {{ end }}
+  {{ else }}
+    <p>No listed venues yet.</p>
+  {{ end }}
+</div>
+{{ end }}

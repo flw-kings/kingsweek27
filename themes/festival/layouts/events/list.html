@@ -2,14 +2,104 @@
 <div class="wrap section">
   <h1>{{ .Title }}</h1>
   <p>All publicly listed events, ordered by their start time.</p>
+
   {{ $events := where .RegularPages "Params.listed" "eq" true }}
   {{ $events = where $events "Params.status" "ne" "draft" }}
-  <div class="event-grid">
-    {{ range $events.ByParam "start" }}
-      {{ partial "event-card.html" . }}
-    {{ else }}
-      <p>No listed events yet.</p>
+  {{ $events = $events.ByParam "start" }}
+
+  {{ $venueNames := slice }}
+  {{ $categoryNames := slice }}
+
+  {{ range $events }}
+    {{ with .Params.venue }}
+      {{ $venueNames = $venueNames | append . }}
     {{ end }}
-  </div>
+
+    {{ with .Params.categories }}
+      {{ range . }}
+        {{ $categoryNames = $categoryNames | append . }}
+      {{ end }}
+    {{ end }}
+  {{ end }}
+
+  {{ $venueNames = sort (uniq $venueNames) }}
+  {{ $categoryNames = sort (uniq $categoryNames) }}
+
+  {{ if $events }}
+    <section
+      class="event-filter-panel"
+      id="event-filter-panel"
+      aria-labelledby="event-filter-heading"
+      hidden
+    >
+      <h2 id="event-filter-heading">Filter events</h2>
+
+      <form id="event-filters" aria-label="Filter events">
+        <div class="event-filter-grid">
+          <div class="filter-field filter-field-search">
+            <label for="event-query">Keyword search</label>
+            <input
+              id="event-query"
+              name="q"
+              type="search"
+              autocomplete="off"
+            >
+          </div>
+
+          <div class="filter-field">
+            <label for="event-venue">Venue</label>
+            <select id="event-venue" name="venue">
+              <option value="">All venues</option>
+              {{ range $venueNames }}
+                <option value="{{ . }}">{{ . }}</option>
+              {{ end }}
+            </select>
+          </div>
+
+          <div class="filter-field">
+            <label for="event-category">Category</label>
+            <select id="event-category" name="category">
+              <option value="">All categories</option>
+              {{ range $categoryNames }}
+                <option value="{{ . }}">{{ . }}</option>
+              {{ end }}
+            </select>
+          </div>
+
+          <div class="filter-field">
+            <label for="event-date">Start date</label>
+            <input id="event-date" name="date" type="date">
+          </div>
+
+          <div class="filter-field filter-actions">
+            <button id="clear-event-filters" type="button">
+              Clear filters
+            </button>
+          </div>
+        </div>
+      </form>
+
+      <p
+        class="filter-status"
+        id="event-filter-status"
+        role="status"
+        aria-live="polite"
+      ></p>
+    </section>
+
+    <p id="event-filter-empty" hidden>
+      No events match these filters. Try changing or clearing them.
+    </p>
+
+    <div class="event-grid" id="event-results">
+      {{ range $events }}
+        {{ partial "event-card.html" . }}
+      {{ end }}
+    </div>
+
+    <script src="{{ "js/event-filters.js" | relURL }}" defer></script>
+  {{ else }}
+    <p>No listed events yet.</p>
+  {{ end }}
 </div>
 {{ end }}

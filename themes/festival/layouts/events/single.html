@@ -14,7 +14,12 @@
   {{ with .Params.end }}
     <p>Ends at <time datetime="{{ . }}">{{ dateFormat "15:04" . }}</time>.</p>
   {{ end }}
-  {{ with .Params.venue }}<p><strong>Venue:</strong> {{ . }}</p>{{ end }}
+  {{ with .Params.venue }}
+    <p>
+      <strong>Venue:</strong>
+      <a href="{{ "venues/" | relURL }}#venue-{{ . | urlize }}">{{ . }}</a>
+    </p>
+  {{ end }}
 
   {{ with .Params.image }}
     {{ with $.Resources.GetMatch . }}

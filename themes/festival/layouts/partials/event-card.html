@@ -1,14 +1,32 @@
-<article class="event-card">
+<article
+  class="event-card"
+  data-start-date="{{ with .Params.start }}{{ dateFormat "2006-01-02" . }}{{ end }}"
+  data-venue="{{ .Params.venue | default "" }}"
+  data-categories="{{ with .Params.categories }}{{ delimit . "|" }}{{ end }}"
+>
   {{ if eq .Params.status "cancelled" }}
     <p class="cancelled"><strong>Cancelled:</strong> this event will not take place.</p>
   {{ end }}
+
   <h3><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
+
   {{ with .Params.start }}
     <p class="event-meta">
       <time datetime="{{ . }}">{{ dateFormat "Mon 2 Jan 2006, 15:04" . }}</time>
     </p>
   {{ end }}
-  {{ with .Params.venue }}<p class="event-meta">{{ . }}</p>{{ end }}
-  {{ with .Params.categories }}<p class="event-meta">{{ delimit . ", " }}</p>{{ end }}
-  {{ with .Params.summary }}<p>{{ . }}</p>{{ end }}
+
+  {{ with .Params.venue }}
+    <p class="event-meta">
+      <a href="{{ "venues/" | relURL }}#venue-{{ . | urlize }}">{{ . }}</a>
+    </p>
+  {{ end }}
+
+  {{ with .Params.categories }}
+    <p class="event-meta">{{ delimit . ", " }}</p>
+  {{ end }}
+
+  {{ with .Params.summary }}
+    <p>{{ . }}</p>
+  {{ end }}
 </article>

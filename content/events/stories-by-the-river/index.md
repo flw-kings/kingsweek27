@@ -15,7 +15,7 @@ ticketed: true
 price: Free
 ticket_url: https://example.org/tickets/stories-by-the-river
 ticket_notes: ''
-image: stories-by-the-river.jpg
+image: story.jpg
 image_alt: A storyteller performing beside the river
 status: published
 listed: true
