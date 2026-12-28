@@ -1,0 +1,3 @@
+id,slug,title,start,end,venue,categories,summary,description,ticketed,price,ticket_url,ticket_notes,image,image_alt,status,listed,featured
+dance-20260625-thu,amazing-dance-thursday,Amazing Dance Performance (Thursday),2026-06-25T19:30:00+01:00,2026-06-25T21:00:00+01:00,Festival Hall,Dance,An energetic evening of contemporary dance.,"A fictional, public-safe description for the Thursday performance.",true,£10,https://example.org/tickets/dance-thursday,,,,published,true,true
+dance-20260626-fri,amazing-dance-friday,Amazing Dance Performance (Friday),2026-06-26T19:30:00+01:00,2026-06-26T21:00:00+01:00,Festival Hall,Dance,A second dated performance with its own independent page.,This Friday description is independent of the Thursday page.,false,Free,,,,,published,true,false
