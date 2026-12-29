@@ -1,0 +1,123 @@
+.home-hero-grid {
+  display: grid;
+  gap: clamp(2rem, 5vw, 4rem);
+  align-items: center;
+}
+
+.home-hero-copy,
+.home-hero-media,
+.rotator {
+  min-width: 0;
+}
+
+@media (min-width: 56rem) {
+  .home-hero-grid {
+    grid-template-columns:
+      minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+.image-rotator-item,
+.quote-rotator-item {
+  margin: 0;
+}
+
+.image-rotator-item img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 0.5rem;
+}
+
+.rotator.is-enhanced .rotator-stage {
+  display: grid;
+}
+
+.rotator.is-enhanced .rotator-item {
+  grid-area: 1 / 1;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 450ms ease;
+}
+
+.rotator.is-enhanced .rotator-item.is-active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.rotator.is-enhanced .image-rotator-stage {
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 0.5rem;
+}
+
+.rotator.is-enhanced .image-rotator-item img {
+  height: 100%;
+  border-radius: 0;
+}
+
+.quote-band {
+  background: var(--surface);
+  border-block: 1px solid var(--border);
+}
+
+.quote-rotator {
+  max-width: 60rem;
+}
+
+.homepage-quote {
+  margin: 0;
+}
+
+.homepage-quote p {
+  margin-top: 0;
+  font-family: var(--font-heading);
+  font-size: clamp(1.25rem, 3vw, 1.8rem);
+  line-height: 1.4;
+}
+
+.homepage-quote-attribution {
+  margin-top: 0.75rem;
+  color: var(--muted);
+}
+
+.rotator-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.rotator-button {
+  padding: 0.55rem 0.8rem;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0.25rem;
+  font: inherit;
+  cursor: pointer;
+}
+
+.rotator-button:hover {
+  border-color: var(--primary);
+}
+
+.rotator-button:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.rotator-status {
+  margin: 0.5rem 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rotator.is-enhanced .rotator-item {
+    transition: none;
+  }
+}

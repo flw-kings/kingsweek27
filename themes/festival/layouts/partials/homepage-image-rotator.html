@@ -1,0 +1,41 @@
+{{ $homepage := hugo.Data.homepage | default dict }}
+{{ $images := $homepage.hero_images | default (slice) }}
+
+{{ if $images }}
+<div class="home-hero-media">
+  <div
+    class="rotator image-rotator"
+    data-rotator
+    data-rotator-interval="70"
+    role="region"
+    aria-roledescription="carousel"
+    aria-label="Festival photographs"
+  >
+    <div class="rotator-stage image-rotator-stage">
+      {{ range $index, $image := $images }}
+        {{ $first := eq $index 0 }}
+
+        <figure
+          class="rotator-item image-rotator-item{{ if $first }} is-active{{ end }}"
+          data-rotator-item
+          {{ if not $first }}hidden{{ end }}
+        >
+          <img
+            src="{{ $image.src | relURL }}"
+            alt="{{ $image.alt | default "" }}"
+            width="{{ $image.width | default 1600 }}"
+            height="{{ $image.height | default 900 }}"
+            {{ if $first }}
+              loading="eager"
+              fetchpriority="high"
+            {{ else }}
+              loading="lazy"
+            {{ end }}
+            decoding="async"
+          >
+        </figure>
+      {{ end }}
+    </div>
+  </div>
+</div>
+{{ end }}

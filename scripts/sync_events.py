@@ -64,8 +64,7 @@ MANAGED_COMMENT = (
 )
 
 EMPTY_BODY_COMMENT = (
-    "<!-- Add the public event description here. "
-    "This comment is not visible. -->\n"
+    "<!-- Add the public event description here. This comment is not visible. -->\n"
 )
 
 
@@ -92,12 +91,19 @@ class Event:
     def front_matter(self) -> dict[str, object]:
         """Return only approved public metadata, in a stable output order."""
         values = self.values
+
+        # Native YAML timestamps are understood by Hugo as date/time values.
+        # Quoted timestamps become strings, which are not reliably accepted
+        # by dateFormat. CSV validation has already parsed these values.
+        start = datetime.fromisoformat(values["start"])
+        end = datetime.fromisoformat(values["end"]) if values["end"] else ""
+
         return {
             "id": self.id,
             "slug": self.slug,
             "title": values["title"],
-            "start": values["start"],
-            "end": values["end"],
+            "start": start,
+            "end": end,
             "venue": values["venue"],
             "categories": list(self.categories),
             "summary": values["summary"],
@@ -246,9 +252,7 @@ def _validate_row(
         return None
 
     categories = tuple(
-        part.strip()
-        for part in values["categories"].split("|")
-        if part.strip()
+        part.strip() for part in values["categories"].split("|") if part.strip()
     )
 
     return Event(
@@ -289,8 +293,7 @@ def read_events(csv_path: Path) -> list[Event]:
     for line, row in raw_rows:
         if len(row) != len(CSV_FIELDS):
             errors.append(
-                f"CSV line {line}: expected {len(CSV_FIELDS)} columns, "
-                f"found {len(row)}"
+                f"CSV line {line}: expected {len(CSV_FIELDS)} columns, found {len(row)}"
             )
             continue
 
@@ -332,9 +335,7 @@ def _render_front_matter(event: Event) -> bytes:
         default_flow_style=False,
         width=1000,
     )
-    return (
-        "---\n" + MANAGED_COMMENT + yaml_text + "---\n"
-    ).encode("utf-8")
+    return ("---\n" + MANAGED_COMMENT + yaml_text + "---\n").encode("utf-8")
 
 
 def _initial_body(event: Event) -> bytes:
@@ -371,7 +372,9 @@ def _read_existing_page(path: Path) -> ExistingPage:
     try:
         metadata = yaml.safe_load(yaml_bytes.decode("utf-8"))
     except (UnicodeError, yaml.YAMLError) as exc:
-        raise SyncError(f"Could not parse existing front matter in {path}: {exc}") from exc
+        raise SyncError(
+            f"Could not parse existing front matter in {path}: {exc}"
+        ) from exc
 
     if not isinstance(metadata, dict):
         raise SyncError(f"{path} front matter must be a YAML mapping")
@@ -467,9 +470,7 @@ def _new_body_and_plan(
 
         content = front_matter + current.body
         action = "unchanged" if content == current.raw else "updated"
-        plans.append(
-            PlannedFile(path=destination, content=content, action=action)
-        )
+        plans.append(PlannedFile(path=destination, content=content, action=action))
 
     csv_ids = {event.id for event in events}
     orphans = tuple(
@@ -551,8 +552,7 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.check and summary.outdated:
         print(
-            f"Check failed: {summary.outdated} event page(s) "
-            "are missing or outdated.",
+            f"Check failed: {summary.outdated} event page(s) are missing or outdated.",
             file=sys.stderr,
         )
         return 1

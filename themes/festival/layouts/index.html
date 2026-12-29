@@ -4,17 +4,31 @@
 {{ $events = where $events "Params.status" "ne" "draft" }}
 {{ $featured := where $events "Params.featured" "eq" true }}
 
+{{ $homepage := hugo.Data.homepage | default dict }}
+{{ $heroImages := $homepage.hero_images | default (slice) }}
+
 <section class="hero">
-  <div class="wrap">
-    <p class="eyebrow">Music, dance and performance</p>
-    <h1>{{ site.Title }}</h1>
-    <p>A simple starting point for the festival programme.</p>
-    <p><a class="button" href="{{ "events/" | relURL }}">View the timetable</a></p>
+  <div class="wrap{{ if $heroImages }} home-hero-grid{{ end }}">
+    <div class="home-hero-copy">
+      <p class="eyebrow">Music, dance and performance</p>
+      <h1>{{ site.Title }}</h1>
+      <p>A simple starting point for the festival programme.</p>
+      <p>
+        <a class="button" href="{{ "events/" | relURL }}">
+          View the timetable
+        </a>
+      </p>
+    </div>
+
+    {{ partial "homepage-image-rotator.html" . }}
   </div>
 </section>
 
+{{ partial "homepage-quote-rotator.html" . }}
+
 <div class="wrap section">
   <h2>Featured events</h2>
+
   {{ if $featured }}
     <div class="event-grid">
       {{ range $featured.ByParam "start" }}
@@ -28,10 +42,13 @@
 
 <div class="wrap section">
   <h2>All events</h2>
+
   <div class="event-grid">
     {{ range $events.ByParam "start" }}
       {{ partial "event-card.html" . }}
     {{ end }}
   </div>
 </div>
+
+<script src="{{ "js/homepage-rotation.js" | relURL }}" defer></script>
 {{ end }}

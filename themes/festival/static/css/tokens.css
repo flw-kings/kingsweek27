@@ -21,4 +21,17 @@
   --space: 1rem;
   --content-width: 70rem;
   --measure: 68ch;
+  --category-academic: #dbe8ff;
+  --category-arts-and-crafts: #f3e8ff;
+  --category-charity: #ffe4e6;
+  --category-cultural: #ffedd5;
+  --category-drama-and-dance: #fae8ff;
+  --category-food-and-drink: #fef3c7;
+  --category-inter-house-competition: #e0e7ff;
+  --category-music: #dcfce7;
+  --category-pupils-only: #e5e7eb;
+  --category-spoken-word: #cffafe;
+  --category-sport: #d1fae5;
+  --category-tours-and-exhibitions: #ede9fe;
+  --category-other: #e5e7eb;
 }

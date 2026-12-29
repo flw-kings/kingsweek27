@@ -1,0 +1,157 @@
+{{ define "main" }}
+<div class="wrap section timetable-page">
+  <h1>{{ .Title }}</h1>
+
+  {{ with .Content }}
+    <div class="prose">{{ . }}</div>
+  {{ end }}
+
+  {{ $events := where site.RegularPages "Section" "events" }}
+  {{ $events = where $events "Params.listed" "eq" true }}
+  {{ $events = where $events "Params.status" "ne" "draft" }}
+  {{ $events = $events.ByParam "start" }}
+
+  {{ if not $events }}
+    <p>No listed events yet.</p>
+  {{ else }}
+    <p class="timetable-help" data-timetable-help hidden>
+      In the visual timetable, time runs horizontally from 08:00 to midnight.
+      Scroll each day horizontally on smaller screens. Dotted borders indicate
+      events without a published end time; their width is only a visual marker.
+    </p>
+
+    {{/* Collect the distinct local dates on which listed events start. */}}
+    {{ $days := slice }}
+
+    {{ range $events }}
+      {{ with .Params.start }}
+        {{ $days = $days | append (dateFormat "2006-01-02" .) }}
+      {{ end }}
+    {{ end }}
+
+    {{ $days = sort (uniq $days) }}
+
+    {{ range $days }}
+      {{ $day := . }}
+      {{ $dayEvents := slice }}
+
+      {{/*
+        $events is already ordered by start time, so each day's events
+        retain that ordering.
+      */}}
+      {{ range $events }}
+        {{ $event := . }}
+
+        {{ with .Params.start }}
+          {{ if eq (dateFormat "2006-01-02" .) $day }}
+            {{ $dayEvents = $dayEvents | append $event }}
+          {{ end }}
+        {{ end }}
+      {{ end }}
+
+      {{ $firstEvent := index $dayEvents 0 }}
+      {{ $dayTitle := dateFormat
+        "Monday 2 January 2006"
+        $firstEvent.Params.start
+      }}
+
+      <section
+        class="timetable-day"
+        data-timetable-day
+        aria-labelledby="timetable-day-{{ $day }}"
+      >
+        <h2 id="timetable-day-{{ $day }}">{{ $dayTitle }}</h2>
+
+        <div
+          class="timetable-scroll"
+          role="region"
+          tabindex="0"
+          aria-label="Timetable for {{ $dayTitle }}"
+        >
+          <div class="timetable-canvas">
+            <div class="timetable-axis" aria-hidden="true">
+              <span>08:00</span>
+              <span>10:00</span>
+              <span>12:00</span>
+              <span>14:00</span>
+              <span>16:00</span>
+              <span>18:00</span>
+              <span>20:00</span>
+              <span>22:00</span>
+              <span>00:00</span>
+            </div>
+
+            <ol class="timetable-events">
+              {{ range $dayEvents }}
+                {{ $categoryClass := "other" }}
+
+                {{ with .Params.categories }}
+                  {{ $categoryClass = urlize (index . 0) }}
+                {{ end }}
+
+                {{ $startISO := dateFormat
+                  "2006-01-02T15:04:05Z07:00"
+                  .Params.start
+                }}
+
+                {{ $endISO := "" }}
+                {{ $hasEnd := false }}
+
+                {{ with .Params.end }}
+                  {{ $endISO = dateFormat
+                    "2006-01-02T15:04:05Z07:00"
+                    .
+                  }}
+                  {{ $hasEnd = true }}
+                {{ end }}
+
+                <li
+                  class="timetable-event-row"
+                  data-timetable-event
+                  data-start="{{ $startISO }}"
+                  data-has-end="{{ $hasEnd }}"
+                  {{ if $hasEnd }}
+                    data-end="{{ $endISO }}"
+                  {{ end }}
+                >
+                  <a
+                    class="timetable-event timetable-category-{{ $categoryClass }}{{ if eq .Params.status "cancelled" }} timetable-event-cancelled{{ end }}{{ if not $hasEnd }} timetable-event-no-end{{ end }}"
+                    href="{{ .RelPermalink }}"
+                    title="{{ .Title }}"
+                  >
+                    <span class="timetable-event-time">
+                      <time datetime="{{ $startISO }}">
+                        {{ dateFormat "15:04" .Params.start }}
+                      </time>
+
+                      {{ if $hasEnd }}
+                        <span aria-hidden="true">–</span>
+                        <time datetime="{{ $endISO }}">
+                          {{ dateFormat "15:04" .Params.end }}
+                        </time>
+                      {{ end }}
+                    </span>
+
+                    <span class="timetable-event-title">
+                      {{ if eq .Params.status "cancelled" }}
+                        Cancelled:
+                      {{ end }}
+                      {{ .Title }}
+                    </span>
+
+                    {{ with .Params.venue }}
+                      <span class="timetable-event-venue">{{ . }}</span>
+                    {{ end }}
+                  </a>
+                </li>
+              {{ end }}
+            </ol>
+          </div>
+        </div>
+      </section>
+    {{ end }}
+  {{ end }}
+</div>
+
+<script src="{{ "js/timetable.js" | relURL }}" defer></script>
+{{ end }}

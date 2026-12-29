@@ -1,0 +1,29 @@
+# Images are relative to the static/ directory.
+# Use approved public images and replace the example filenames.
+hero_images:
+  - src: "images/homepage/landing-01.jpg"
+    alt: ""
+    width: 1600
+    height: 900
+
+  - src: "images/homepage/landing-02.jpg"
+    alt: ""
+    width: 1600
+    height: 900
+
+  - src: "images/homepage/landing-03.jpg"
+    alt: ""
+    width: 1600
+    height: 900
+
+# Replace these placeholders with approved public quotations.
+# Leave attribution blank when no attribution should be displayed.
+quotes:
+  - text: "Cool quote 1"
+    attribution: ""
+
+  - text: "Coole quote 2"
+    attribution: ""
+
+  - text: "Cool quote 3"
+    attribution: ""

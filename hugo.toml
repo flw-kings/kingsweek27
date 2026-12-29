@@ -1,7 +1,10 @@
 baseURL = "http://localhost:1313/"
 locale = "en-GB"
-title = "Festival 2026"
+title = "King's Week 2027"
 theme = "festival"
+
+# Keep Python's events.csv out of Hugo's data loader.
+dataDir = "data/hugo"
 
 [taxonomies]
   category = "categories"

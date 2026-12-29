@@ -1,4 +1,4 @@
 ---
 title: "Events"
-description: "The complete festival timetable."
+description: "The complete King's week timetable."
 ---
