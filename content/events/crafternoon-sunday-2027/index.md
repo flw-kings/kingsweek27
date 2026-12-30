@@ -4,6 +4,8 @@
 id: kw27-crafternoon-sun
 slug: crafternoon-sunday-2027
 title: Crafternoon (Sunday)
+short_title: Crafternoon Sun
+timetable_label: Craft Sun
 start: 2027-06-28 17:00:00+01:00
 end: 2027-06-28 18:00:00+01:00
 venue: Green Court
@@ -19,6 +21,7 @@ image_alt: ''
 status: published
 listed: true
 featured: false
+new: false
 draft: false
 ---
 Take a step away from the business of King's Week and get crafty with our unique combination of colouring, creating and chilling.

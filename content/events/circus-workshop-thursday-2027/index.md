@@ -4,6 +4,8 @@
 id: kw27-circus-thu
 slug: circus-workshop-thursday-2027
 title: Circus Workshop (Thursday)
+short_title: Circus Thu
+timetable_label: Circus Thu
 start: 2027-06-25 15:30:00+01:00
 end: 2027-06-25 17:30:00+01:00
 venue: Green Court
@@ -19,6 +21,7 @@ image_alt: ''
 status: published
 listed: true
 featured: false
+new: false
 draft: false
 ---
 Learn juggling, unicycling and clowning around in this light-hearted circus workshop.

@@ -1,3 +1,9 @@
+{{ $hasCustomHero := or
+  .IsHome
+  (and (eq .Section "events") .IsPage)
+}}
+
+
 <!doctype html>
 <html lang="{{ site.Language.Locale | default `en` }}">
 <head>
@@ -14,6 +20,14 @@
       {{ .Title }} | {{ site.Title }}
     {{ end }}
   </title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap"
+    rel="stylesheet"
+  >
+  <link rel="stylesheet" href="https://use.typekit.net/ouw5ott.css">
+
 
   <link rel="stylesheet" href="{{ "css/tokens.css" | relURL }}">
   <link rel="stylesheet" href="{{ "css/site.css" | relURL }}">
@@ -26,28 +40,78 @@
     <link rel="stylesheet" href="{{ "css/homepage.css" | relURL }}">
   {{ end }}
 </head>
-<body>
+<body class="has-overlay-header">
   <a class="skip-link" href="#main">Skip to content</a>
 
   <header class="site-header">
     <div class="wrap header-inner">
-      <a class="site-name" href="{{ "/" | relURL }}">{{ site.Title }}</a>
+    <a class="site-logo" href="{{ "/" | relURL }}" rel="home">
+      <img
+        src="{{ "images/kings-week-logo.png" | relURL }}"
+        alt="{{ site.Title }}"
+        width="200"
+        height="104"
+        decoding="async"
+      >
+    </a>
+        <nav class="header-nav" aria-label="Main navigation">
+  <a
+    class="header-nav-button"
+    href="{{ "events/" | relURL }}"
+    {{ if eq .Section "events" }}aria-current="page"{{ end }}
+  >
+    Events
+  </a>
 
-        <nav aria-label="Main navigation">
-        <a href="{{ "events/" | relURL }}">Events</a>
-        <a href="{{ "timetable/" | relURL }}">Timetable</a>
-        <a href="{{ "venues/" | relURL }}">Venues</a>
-      </nav>
+  <a
+    class="header-nav-button"
+    href="{{ "timetable/" | relURL }}"
+    {{ if eq .Section "timetable" }}aria-current="page"{{ end }}
+  >
+    Timetable
+  </a>
+
+  <a
+    class="header-nav-button"
+    href="{{ "venues/" | relURL }}"
+    {{ if eq .Section "venues" }}aria-current="page"{{ end }}
+  >
+    Venues
+  </a>
+</nav>
+
 
     </div>
   </header>
 
   <main id="main">
-    {{ block "main" . }}{{ end }}
-  </main>
+  {{ if not $hasCustomHero }}
+    <div class="page-masthead">
+      <div class="wrap page-masthead-inner">
+        <h1>{{ .Title }}</h1>
 
-  <footer class="site-footer">
-    <div class="wrap"><p>Festival website starter.</p></div>
-  </footer>
+        {{ with .Params.description }}
+          <p class="page-masthead-description">{{ . }}</p>
+        {{ end }}
+      </div>
+    </div>
+  {{ end }}
+
+  {{ block "main" . }}{{ end }}
+</main>
+
+
+<footer class="site-footer">
+  <div class="wrap site-footer-inner">
+    <a
+      class="header-nav-button footer-contact-button"
+      href="{{ "get-in-touch/" | relURL }}"
+    >
+      Get in touch
+    </a>
+  </div>
+</footer>
+
+<script src="{{ "js/event-status.js" | relURL }}" defer></script>
 </body>
 </html>

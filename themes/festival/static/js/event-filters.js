@@ -1,32 +1,6 @@
 (function () {
   "use strict";
 
-  const panel = document.getElementById("event-filter-panel");
-  const form = document.getElementById("event-filters");
-  const grid = document.getElementById("event-results");
-  const queryInput = document.getElementById("event-query");
-  const venueSelect = document.getElementById("event-venue");
-  const categorySelect = document.getElementById("event-category");
-  const dateInput = document.getElementById("event-date");
-  const clearButton = document.getElementById("clear-event-filters");
-  const status = document.getElementById("event-filter-status");
-  const emptyMessage = document.getElementById("event-filter-empty");
-
-  if (
-    !panel ||
-    !form ||
-    !grid ||
-    !queryInput ||
-    !venueSelect ||
-    !categorySelect ||
-    !dateInput ||
-    !clearButton ||
-    !status ||
-    !emptyMessage
-  ) {
-    return;
-  }
-
   function normalise(value) {
     return value
       .normalize("NFD")
@@ -35,91 +9,148 @@
       .trim();
   }
 
-  const cards = Array.from(grid.querySelectorAll(".event-card")).map(
-    function (element) {
-      return {
-        element: element,
-        searchText: normalise(element.textContent || ""),
-        venue: element.dataset.venue || "",
-        categories: (element.dataset.categories || "")
-          .split("|")
-          .filter(Boolean),
-        startDate: element.dataset.startDate || "",
-      };
+  function initialiseFilters(root) {
+    const panel = root.querySelector("[data-filter-panel]");
+    const form = root.querySelector("[data-filter-form]");
+    const queryInput = root.querySelector("[data-filter-query]");
+    const daySelect = root.querySelector("[data-filter-day]");
+    const venueSelect = root.querySelector("[data-filter-venue]");
+    const categorySelect = root.querySelector("[data-filter-category]");
+    const clearButton = root.querySelector("[data-filter-clear]");
+    const status = root.querySelector("[data-filter-status]");
+    const emptyMessage = root.querySelector("[data-filter-empty]");
+
+    if (
+      !panel ||
+      !form ||
+      !queryInput ||
+      !daySelect ||
+      !venueSelect ||
+      !categorySelect ||
+      !clearButton ||
+      !status ||
+      !emptyMessage
+    ) {
+      return;
     }
-  );
 
-  if (cards.length === 0) {
-    return;
-  }
+    const items = Array.from(
+  root.querySelectorAll("[data-filter-item]")
+).map(function (element) {
+  return {
+    element: element,
+    group: element.closest("[data-filter-group]"),
+    searchText: normalise(
+      (element.dataset.search || "") + " " + (element.textContent || "")
+    ),
+    venue: element.dataset.venue || "",
+    categories: (element.dataset.categories || "")
+      .split("|")
+      .filter(Boolean),
+    startDate: element.dataset.startDate || "",
+    visible: true,
+  };
+});
 
-  function applyFilters() {
-    const queryTokens = normalise(queryInput.value)
-      .split(/\s+/)
-      .filter(Boolean);
-    const selectedVenue = venueSelect.value;
-    const selectedCategory = categorySelect.value;
-    const selectedDate = dateInput.value;
 
-    let visibleCount = 0;
+    if (items.length === 0) {
+      return;
+    }
 
-    cards.forEach(function (card) {
-      const matchesQuery = queryTokens.every(function (token) {
-        return card.searchText.includes(token);
+    const groups = Array.from(
+      root.querySelectorAll("[data-filter-group]")
+    );
+
+    const results = Array.from(
+      root.querySelectorAll("[data-filter-results]")
+    );
+
+    function applyFilters() {
+      const queryTokens = normalise(queryInput.value)
+        .split(/\s+/)
+        .filter(Boolean);
+      const selectedDay = daySelect.value;
+      const selectedVenue = venueSelect.value;
+      const selectedCategory = categorySelect.value;
+
+      let visibleCount = 0;
+
+      items.forEach(function (item) {
+        const matchesQuery = queryTokens.every(function (token) {
+          return item.searchText.includes(token);
+        });
+
+        const matchesDay =
+          selectedDay === "" || item.startDate === selectedDay;
+
+        const matchesVenue =
+          selectedVenue === "" || item.venue === selectedVenue;
+
+        const matchesCategory =
+          selectedCategory === "" ||
+          item.categories.includes(selectedCategory);
+
+        const visible =
+          matchesQuery &&
+          matchesDay &&
+          matchesVenue &&
+          matchesCategory;
+
+        item.visible = visible;
+        item.element.hidden = !visible;
+
+        if (visible) {
+          visibleCount += 1;
+        }
       });
 
-      const matchesVenue =
-        selectedVenue === "" || card.venue === selectedVenue;
+      groups.forEach(function (group) {
+        const hasVisibleItems = items.some(function (item) {
+          return item.group === group && item.visible;
+        });
 
-      const matchesCategory =
-        selectedCategory === "" ||
-        card.categories.includes(selectedCategory);
+        group.hidden = !hasVisibleItems;
+      });
 
-      const matchesDate =
-        selectedDate === "" || card.startDate === selectedDate;
+      results.forEach(function (result) {
+        result.hidden = visibleCount === 0;
+      });
 
-      const visible =
-        matchesQuery &&
-        matchesVenue &&
-        matchesCategory &&
-        matchesDate;
+      const eventWord = items.length === 1 ? "event" : "events";
 
-      card.element.hidden = !visible;
+      status.textContent =
+        "Showing " +
+        visibleCount +
+        " of " +
+        items.length +
+        " " +
+        eventWord +
+        ".";
 
-      if (visible) {
-        visibleCount += 1;
-      }
+      emptyMessage.hidden = visibleCount !== 0;
+    }
+
+    queryInput.addEventListener("input", applyFilters);
+    daySelect.addEventListener("change", applyFilters);
+    venueSelect.addEventListener("change", applyFilters);
+    categorySelect.addEventListener("change", applyFilters);
+
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
     });
 
-    const eventWord = cards.length === 1 ? "event" : "events";
-    status.textContent =
-      "Showing " +
-      visibleCount +
-      " of " +
-      cards.length +
-      " " +
-      eventWord +
-      ".";
+    clearButton.addEventListener("click", function () {
+      form.reset();
+      applyFilters();
+    });
 
-    emptyMessage.hidden = visibleCount !== 0;
+    applyFilters();
+
+    // Reveal controls only after successful initialisation.
+    panel.hidden = false;
   }
 
-  queryInput.addEventListener("input", applyFilters);
-  venueSelect.addEventListener("change", applyFilters);
-  categorySelect.addEventListener("change", applyFilters);
-  dateInput.addEventListener("change", applyFilters);
-
-  form.addEventListener("submit", function (event) {
-    event.preventDefault();
-  });
-
-  clearButton.addEventListener("click", function () {
-    form.reset();
-    applyFilters();
-  });
-
-  applyFilters();
-
-  // Reveal the controls only after the script has initialised successfully.
-  panel.hidden = false;
+  document
+    .querySelectorAll("[data-filter-root]")
+    .forEach(initialiseFilters);
 })();

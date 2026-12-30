@@ -1,0 +1,81 @@
+{{ $days := .days | default (slice) }}
+{{ $venues := .venues | default (slice) }}
+{{ $categories := .categories | default (slice) }}
+
+<section
+  class="filter-panel"
+  aria-labelledby="event-filter-heading"
+  data-filter-panel
+  hidden
+>
+  <div class="filter-panel-header">
+    <h2 class="filter-panel-title" id="event-filter-heading">
+      Filter events
+    </h2>
+
+    <button class="filter-clear" type="button" data-filter-clear>
+      Clear filters
+    </button>
+  </div>
+
+  <form class="filter-form" aria-label="Filter events" data-filter-form>
+    <div class="filter-grid">
+      <div class="filter-field">
+        <label for="event-filter-query">Search</label>
+        <input
+          id="event-filter-query"
+          name="q"
+          type="search"
+          autocomplete="off"
+          placeholder="Title, venue or keyword"
+          data-filter-query
+        >
+      </div>
+
+      <div class="filter-field">
+        <label for="event-filter-day">Day</label>
+        <select id="event-filter-day" name="day" data-filter-day>
+          <option value="">All days</option>
+          {{ range $days }}
+            <option value="{{ .value }}">{{ .label }}</option>
+          {{ end }}
+        </select>
+      </div>
+
+      <div class="filter-field">
+        <label for="event-filter-venue">Venue</label>
+        <select id="event-filter-venue" name="venue" data-filter-venue>
+          <option value="">All venues</option>
+          {{ range $venues }}
+            <option value="{{ . }}">{{ . }}</option>
+          {{ end }}
+        </select>
+      </div>
+
+      <div class="filter-field">
+        <label for="event-filter-category">Category</label>
+        <select
+          id="event-filter-category"
+          name="category"
+          data-filter-category
+        >
+          <option value="">All categories</option>
+          {{ range $categories }}
+            <option value="{{ . }}">{{ . }}</option>
+          {{ end }}
+        </select>
+      </div>
+    </div>
+  </form>
+
+  <p
+    class="filter-status"
+    role="status"
+    aria-live="polite"
+    data-filter-status
+  ></p>
+</section>
+
+<p class="filter-empty" data-filter-empty hidden>
+  No events match these filters. Try changing or clearing them.
+</p>

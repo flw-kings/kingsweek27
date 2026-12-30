@@ -1,0 +1,73 @@
+{{ $target := .target }}
+{{ $label := .label | default "King’s Week begins in" }}
+
+{{ if not $target }}
+  {{ errorf "The countdown partial requires a target." }}
+{{ end }}
+
+{{ $targetTime := time $target }}
+
+<div
+  class="festival-countdown"
+  data-countdown
+  data-countdown-target="{{ $target }}"
+>
+  <p class="festival-countdown-label">{{ $label }}</p>
+
+  <div
+    class="festival-countdown-grid"
+    data-countdown-grid
+    role="timer"
+    aria-label="Time remaining"
+    aria-live="off"
+    hidden
+  >
+    <div class="festival-countdown-item">
+      <span
+        class="festival-countdown-value"
+        data-countdown-value="days"
+      >00</span>
+      <span class="festival-countdown-unit">Days</span>
+    </div>
+
+    <div class="festival-countdown-item">
+      <span
+        class="festival-countdown-value"
+        data-countdown-value="hours"
+      >00</span>
+      <span class="festival-countdown-unit">Hours</span>
+    </div>
+
+    <div class="festival-countdown-item">
+      <span
+        class="festival-countdown-value"
+        data-countdown-value="minutes"
+      >00</span>
+      <span class="festival-countdown-unit">Minutes</span>
+    </div>
+
+    <div class="festival-countdown-item">
+      <span
+        class="festival-countdown-value"
+        data-countdown-value="seconds"
+      >00</span>
+      <span class="festival-countdown-unit">Seconds</span>
+    </div>
+  </div>
+
+  <p
+    class="festival-countdown-fallback"
+    data-countdown-fallback
+  >
+    <time datetime="{{ $target }}">
+      {{ dateFormat "Monday 2 January 2006, 15:04" $targetTime }}
+    </time>
+  </p>
+
+  <p
+    class="festival-countdown-message"
+    data-countdown-message
+    role="status"
+    hidden
+  ></p>
+</div>

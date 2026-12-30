@@ -4,6 +4,8 @@
 id: kw27-show-jumping
 slug: show-jumping-2027
 title: Show Jumping
+short_title: Show Jumping
+timetable_label: Jumping
 start: 2027-06-27 12:30:00+01:00
 end: 2027-06-27 15:00:00+01:00
 venue: Birley's Playing Fields
@@ -19,6 +21,7 @@ image_alt: ''
 status: published
 listed: true
 featured: false
+new: false
 draft: false
 ---
 Manston Riding Centre runs this showcase of our pupils’ work over the past year. Join us for show jumping and camaraderie.

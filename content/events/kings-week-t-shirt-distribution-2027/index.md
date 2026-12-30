@@ -4,6 +4,8 @@
 id: kw27-tshirts
 slug: kings-week-t-shirt-distribution-2027
 title: King's Week T-shirt Distribution
+short_title: T-shirt Pickup
+timetable_label: Tshirts
 start: 2027-06-25 15:30:00+01:00
 end: 2027-06-25 17:00:00+01:00
 venue: Various
@@ -19,6 +21,7 @@ image_alt: ''
 status: draft
 listed: false
 featured: false
+new: false
 draft: true
 ---
 The King's Week T-shirt will be printed on organic cotton in a wide variety of sizes. The winning pupil design will be revealed by the time of the Box Office opening.

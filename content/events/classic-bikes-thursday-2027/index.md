@@ -4,6 +4,8 @@
 id: kw27-bikes-thu
 slug: classic-bikes-thursday-2027
 title: Classic Bikes (Thursday)
+short_title: Classic Bikes Thu
+timetable_label: Bikes Thu
 start: 2027-06-25 14:30:00+01:00
 end: 2027-06-25 16:00:00+01:00
 venue: Green Court
@@ -19,6 +21,7 @@ image_alt: ''
 status: published
 listed: true
 featured: false
+new: true
 draft: false
 ---
 Cycle around the Green Court on a classic bicycle, taking in the sites at a leisurely pace or racing a friend in what may turn out to be a rather uneven contest!

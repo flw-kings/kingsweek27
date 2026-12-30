@@ -10,10 +10,21 @@
 <section class="hero">
   <div class="wrap{{ if $heroImages }} home-hero-grid{{ end }}">
     <div class="home-hero-copy">
-      <p class="eyebrow">Music, dance and performance</p>
-      <h1>{{ site.Title }}</h1>
-      <p>A simple starting point for the festival programme.</p>
-      <p>
+      <p class="home-hero-dates">25th June – 1st July</p>
+      <h1 class="home-hero-title">{{ site.Title }}</h1>
+
+      {{ with .Params.countdown_target }}
+        {{ partial "countdown.html" (dict
+          "target" .
+          "label" ($.Params.countdown_label | default "King’s Week begins in")
+        ) }}
+      {{ end }}
+
+      {{ with .Params.hero_text }}
+        <p class="home-hero-intro">{{ . }}</p>
+      {{ end }}
+
+      <p class="home-hero-action">
         <a class="button" href="{{ "events/" | relURL }}">
           View the timetable
         </a>
@@ -23,6 +34,54 @@
     {{ partial "homepage-image-rotator.html" . }}
   </div>
 </section>
+
+{{ with .Params.artwork_image }}
+  <section
+    class="homepage-artwork"
+    aria-labelledby="homepage-artwork-heading"
+  >
+    <div class="wrap section homepage-artwork-inner">
+      <h2 id="homepage-artwork-heading">
+        {{ $.Params.artwork_title | default "This year’s artwork" }}
+      </h2>
+
+      <figure class="homepage-artwork-figure">
+        <img
+          class="homepage-artwork-image"
+          src="{{ . | relURL }}"
+          alt="{{ $.Params.artwork_alt | default "" }}"
+          loading="lazy"
+          decoding="async"
+        >
+
+        {{ with $.Params.artwork_credit }}
+          <figcaption class="homepage-artwork-credit">
+            {{ . }}
+          </figcaption>
+        {{ end }}
+      </figure>
+    </div>
+  </section>
+{{ end }}
+
+{{ with .Content }}
+  <div class="wrap section homepage-welcome{{ if $.Params.welcome_image }} homepage-welcome--with-portrait{{ end }}">
+    <div class="prose homepage-content">{{ . }}</div>
+
+    {{ with $.Params.welcome_image }}
+      <figure class="florence-portrait">
+        <img
+          src="{{ . | relURL }}"
+          alt="{{ $.Params.welcome_image_alt | default "" }}"
+          width="660"
+          height="600"
+          loading="lazy"
+          decoding="async"
+        >
+      </figure>
+    {{ end }}
+  </div>
+{{ end }}
 
 {{ partial "homepage-quote-rotator.html" . }}
 
@@ -40,15 +99,13 @@
   {{ end }}
 </div>
 
-<div class="wrap section">
-  <h2>All events</h2>
-
-  <div class="event-grid">
-    {{ range $events.ByParam "start" }}
-      {{ partial "event-card.html" . }}
-    {{ end }}
+{{ with .Params.sponsors_text }}
+  <div class="wrap section">
+    <h2>With thanks to our sponsors</h2>
+    <div class="prose">{{ . | markdownify }}</div>
   </div>
-</div>
+{{ end }}
 
 <script src="{{ "js/homepage-rotation.js" | relURL }}" defer></script>
+<script src="{{ "js/countdown.js" | relURL }}" defer></script>
 {{ end }}

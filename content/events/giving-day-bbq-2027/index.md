@@ -4,6 +4,8 @@
 id: kw27-giving-bbq
 slug: giving-day-bbq-2027
 title: Giving Day BBQ
+short_title: Giving Day BBQ
+timetable_label: Giving BBQ
 start: 2027-06-25 18:00:00+01:00
 end: 2027-06-25 19:30:00+01:00
 venue: Green Court
@@ -19,6 +21,7 @@ image_alt: ''
 status: published
 listed: true
 featured: false
+new: false
 draft: false
 ---
 This BBQ will be held to celebrate Giving Day.

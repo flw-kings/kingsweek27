@@ -2,14 +2,12 @@
 {{ $quotes := $homepage.quotes | default (slice) }}
 
 {{ if $quotes }}
-<section class="quote-band" aria-labelledby="homepage-quotes-heading">
-  <div class="wrap section">
-    <h2 id="homepage-quotes-heading">Festival voices</h2>
-
+<section class="quote-band" aria-label="Festival quotations">
+  <div class="wrap section quote-band-inner">
     <div
       class="rotator quote-rotator"
       data-rotator
-      data-rotator-interval="90"
+      data-rotator-interval="9000"
       role="region"
       aria-roledescription="carousel"
       aria-label="Festival quotations"
@@ -23,13 +21,15 @@
             data-rotator-item
             {{ if not $first }}hidden{{ end }}
           >
+            <span class="homepage-quote-mark" aria-hidden="true">“</span>
+
             <blockquote class="homepage-quote">
               <p>{{ $quote.text }}</p>
             </blockquote>
 
             {{ with $quote.attribution }}
               <figcaption class="homepage-quote-attribution">
-                {{ . }}
+                — {{ . }}
               </figcaption>
             {{ end }}
           </figure>

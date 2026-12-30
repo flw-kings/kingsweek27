@@ -1,65 +1,189 @@
 {{ define "main" }}
-<article class="wrap section event-single">
-  <p><a href="{{ "events/" | relURL }}">← All events</a></p>
+{{ $categoryClass := "other" }}
+{{ with .Params.categories }}
+  {{ $categoryClass = urlize (index . 0) }}
+{{ end }}
 
-  {{ if eq .Params.status "cancelled" }}
-    <p class="cancelled"><strong>This event has been cancelled.</strong></p>
-  {{ end }}
+{{ $showTickets := or
+  .Params.ticketed
+  .Params.price
+  .Params.ticket_url
+  .Params.ticket_notes
+}}
 
-  <h1>{{ .Title }}</h1>
+{{/* Cancelled events never receive a COMPLETED tag. */}}
+{{ $canComplete := false }}
 
-  {{ with .Params.start }}
-    <p><time datetime="{{ . }}">{{ dateFormat "Monday 2 January 2006, 15:04" . }}</time></p>
-  {{ end }}
+{{ if and (ne .Params.status "cancelled") .Params.start }}
+  {{ $canComplete = true }}
+{{ end }}
 
-  {{ with .Params.end }}
-    <p>Ends at <time datetime="{{ . }}">{{ dateFormat "15:04" . }}</time>.</p>
-  {{ end }}
 
-  {{ with .Params.venue }}
-    <p>
-      <strong>Venue:</strong>
-      <a href="{{ "venues/" | relURL }}#venue-{{ . | urlize }}">{{ . }}</a>
-    </p>
-  {{ end }}
+<article
+  class="event-single event-category-{{ $categoryClass }}{{ if not .Params.image }} event-single--no-image{{ end }}"
+>
+  <header class="event-hero">
+    <div class="wrap event-hero-inner">
+      <div class="event-hero-copy">
+        <p class="event-back-link">
+          <a href="{{ "events/" | relURL }}">← All events</a>
+        </p>
 
-  {{ with .Params.image }}
-    {{ with $.Resources.GetMatch . }}
-      <div class="event-page-media">
-        <img
-          class="event-image"
-          src="{{ .RelPermalink }}"
-          alt="{{ $.Params.image_alt | default "" }}"
-          decoding="async"
-        >
-      </div>
+        {{ if eq .Params.status "cancelled" }}
+          <p class="event-hero-cancelled">
+            <strong>This event has been cancelled.</strong>
+          </p>
+        {{ end }}
+
+
+{{ if or .Params.new $canComplete }}
+  <div
+    class="event-tags"
+    data-event-tags
+    {{ if not .Params.new }}hidden{{ end }}
+  >
+    {{ if .Params.new }}
+      <span class="event-tag event-tag--new">New</span>
     {{ end }}
-  {{ end }}
 
-  <div class="prose">{{ .Content }}</div>
+    {{ if $canComplete }}
+      <span
+        class="event-tag event-tag--completed"
+        data-event-completed
+        data-event-start="{{ dateFormat "2006-01-02T15:04:05Z07:00" .Params.start }}"
+        {{ with .Params.end }}
+          data-event-end="{{ dateFormat "2006-01-02T15:04:05Z07:00" . }}"
+        {{ end }}
+        hidden
+      >Completed</span>
+    {{ end }}
+  </div>
+{{ end }}
 
-  {{ if or .Params.ticketed .Params.price .Params.ticket_url .Params.ticket_notes }}
-    <aside class="tickets" aria-label="Ticket information">
-      <h2>Tickets and pricing</h2>
 
-      {{ if .Params.ticketed }}
-        <p><strong>Tickets required</strong></p>
-      {{ else }}
-        <p>No booking required.</p>
+        <h1>{{ .Title }}</h1>
+
+        <dl class="event-hero-details">
+          {{ with .Params.start }}
+            {{ $start := . }}
+
+            <div>
+              <dt>Date</dt>
+              <dd>
+                <time datetime="{{ dateFormat "2006-01-02T15:04:05Z07:00" $start }}">
+                  {{ dateFormat "Monday 2 January 2006" $start }}
+                </time>
+              </dd>
+            </div>
+
+            <div>
+              <dt>Time</dt>
+              <dd>
+                <time datetime="{{ dateFormat "2006-01-02T15:04:05Z07:00" $start }}">
+                  {{ dateFormat "15:04" $start }}
+                </time>
+
+                {{ with $.Params.end }}
+                  <span aria-hidden="true">–</span>
+                  <time datetime="{{ dateFormat "2006-01-02T15:04:05Z07:00" . }}">
+                    {{ dateFormat "15:04" . }}
+                  </time>
+                {{ end }}
+              </dd>
+            </div>
+          {{ end }}
+
+          {{ with .Params.venue }}
+            <div>
+              <dt>Venue</dt>
+              <dd>
+                <a href="{{ "venues/" | relURL }}#venue-{{ . | urlize }}">
+                  {{ . }}
+                </a>
+              </dd>
+            </div>
+          {{ end }}
+
+          {{ with .Params.price }}
+            <div>
+              <dt>Price</dt>
+              <dd>{{ . }}</dd>
+            </div>
+          {{ else }}
+            {{ if .Params.ticketed }}
+              <div>
+                <dt>Booking</dt>
+                <dd>Tickets required</dd>
+              </div>
+            {{ end }}
+          {{ end }}
+        </dl>
+
+        {{ if and (ne .Params.status "cancelled") .Params.ticket_url }}
+          <p class="event-hero-action">
+            <a class="event-hero-button" href="{{ .Params.ticket_url }}">
+              Get tickets
+              <span aria-hidden="true">→</span>
+            </a>
+          </p>
+        {{ end }}
+      </div>
+
+      {{ with .Params.image }}
+        {{ $imagePath := printf "images/events/%s" . }}
+
+        <div class="event-hero-media">
+          <img
+            src="{{ $imagePath | relURL }}"
+            alt="{{ $.Params.image_alt | default "" }}"
+            fetchpriority="high"
+            decoding="async"
+          >
+        </div>
       {{ end }}
+    </div>
+  </header>
 
-      {{ with .Params.price }}
-        <p><strong>Price:</strong> {{ . }}</p>
-      {{ end }}
+  <div
+    class="wrap section event-single-content{{ if not $showTickets }} event-single-content--no-tickets{{ end }}"
+  >
+    <div class="prose event-description">
+      {{ .Content }}
+    </div>
 
-      {{ with .Params.ticket_url }}
-        <p><a class="button" href="{{ . }}">Get tickets</a></p>
-      {{ end }}
+    {{ if $showTickets }}
+      <aside
+        class="tickets event-tickets"
+        id="tickets"
+        aria-label="Ticket information"
+      >
+        <h2>Tickets and pricing</h2>
 
-      {{ with .Params.ticket_notes }}
-        <p>{{ . }}</p>
-      {{ end }}
-    </aside>
-  {{ end }}
+        {{ if .Params.ticketed }}
+          <p><strong>Tickets required</strong></p>
+        {{ else }}
+          <p>No booking required.</p>
+        {{ end }}
+
+        {{ with .Params.price }}
+          <p><strong>Price:</strong> {{ . }}</p>
+        {{ end }}
+
+        {{ with .Params.ticket_url }}
+          <p>
+            <a class="button" href="{{ . }}">
+              Get tickets
+              <span aria-hidden="true">→</span>
+            </a>
+          </p>
+        {{ end }}
+
+        {{ with .Params.ticket_notes }}
+          <p>{{ . }}</p>
+        {{ end }}
+      </aside>
+    {{ end }}
+  </div>
 </article>
 {{ end }}
+

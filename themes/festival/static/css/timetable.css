@@ -1,8 +1,75 @@
-/* Default: a normal event list, also used when JavaScript is unavailable. */
+/*
+ * Default: a normal event list, also used when JavaScript is unavailable.
+ * The compact event label is used in both this list and the enhanced view.
+ */
 
 .timetable-axis {
   display: none;
 }
+
+.timetable-category-music {
+  --timetable-category: var(--category-music);
+}
+
+.timetable-category-drama-and-dance {
+  --timetable-category: var(--category-drama-and-dance);
+}
+
+.timetable-category-arts-and-crafts {
+  --timetable-category: var(--category-arts-and-crafts);
+}
+
+.timetable-category-sport {
+  --timetable-category: var(--category-sport);
+}
+
+.timetable-category-academic {
+  --timetable-category: var(--category-academic);
+}
+
+.timetable-category-pupils-only {
+  --timetable-category: var(--category-pupils-only);
+}
+
+.timetable-category-inter-house-competition {
+  --timetable-category: var(--category-inter-house-competition);
+}
+
+.timetable-category-charity {
+  --timetable-category: var(--category-charity);
+}
+
+.timetable-category-cultural {
+  --timetable-category: var(--category-cultural);
+}
+
+.timetable-category-food-and-drink {
+  --timetable-category: var(--category-food-and-drink);
+}
+
+.timetable-category-spoken-word {
+  --timetable-category: var(--category-spoken-word);
+}
+
+.timetable-category-tours-and-exhibitions {
+  --timetable-category: var(--category-tours-and-exhibitions);
+
+  /* Black remains readable at small sizes on this particular blue. */
+  --timetable-category-foreground: #000000;
+}
+
+.timetable-category-other {
+  --timetable-category: var(--category-other);
+}
+
+/* Dark fills need light text, including in the compact enhanced view. */
+.timetable-category-pupils-only,
+.timetable-category-inter-house-competition,
+.timetable-category-charity,
+.timetable-category-cultural {
+  --timetable-category-foreground: #ffffff;
+}
+
 
 .timetable-events {
   margin: 0;
@@ -17,19 +84,24 @@
 .timetable-event {
   display: block;
   padding: 0.8rem 1rem;
-  color: var(--text);
+  color: var(--timetable-category-foreground, var(--text));
   text-decoration: none;
   background: var(--timetable-category, var(--surface));
-  border: 1px solid var(--border);
-  border-left: 0.35rem solid var(--primary);
+  border: 1px solid var(--timetable-category, var(--border));
+  border-left: 0.35rem solid var(--timetable-category, var(--primary));
   border-radius: 0.3rem;
 }
 
+
 .timetable-event-time,
 .timetable-event-title,
+
 .timetable-event-venue {
-  display: block;
+  margin-top: 0.2rem;
+  color: inherit;
+  font-size: 0.9rem;
 }
+
 
 .timetable-event-time {
   margin-bottom: 0.2rem;
@@ -105,7 +177,7 @@
   width: var(--event-width);
   min-width: 1.5rem;
   padding: 0.25rem 0.45rem;
-  overflow: hidden;
+  overflow: visible;
   font-size: 0.8rem;
   line-height: 1.2;
   border-left-width: 1px;
@@ -115,12 +187,18 @@
   display: none;
 }
 
-
 .timetable-day.is-enhanced .timetable-event-title {
-  overflow: hidden;
-  text-overflow: ellipsis;
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 0.5rem);
+  margin: 0;
+  color: var(--text);
+  font-size: 0.85rem;
+  font-weight: 600;
   white-space: nowrap;
+  transform: translateY(-50%);
 }
+
 
 .timetable-day.is-enhanced .timetable-event-venue {
   display: none;
@@ -129,4 +207,11 @@
 .timetable-event:hover {
   border-color: var(--primary);
   box-shadow: 0 0 0 1px var(--primary);
+}
+
+.timetable-day.is-enhanced .timetable-event:hover .timetable-event-title,
+.timetable-day.is-enhanced .timetable-event:focus-visible .timetable-event-title {
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
 }

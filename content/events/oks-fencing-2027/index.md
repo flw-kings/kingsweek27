@@ -4,6 +4,8 @@
 id: kw27-oks-fencing
 slug: oks-fencing-2027
 title: OKS Fencing
+short_title: OKS Fencing
+timetable_label: OKS Fence
 start: 2027-06-27 15:00:00+01:00
 end: 2027-06-27 17:30:00+01:00
 venue: Green Court
@@ -19,6 +21,7 @@ image_alt: ''
 status: published
 listed: true
 featured: false
+new: false
 draft: false
 ---
 This popular annual event combines great fencing with the classic Green Court backdrop.

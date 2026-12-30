@@ -4,6 +4,8 @@
 id: kw27-mira-sun
 slug: mira-sunday-2027
 title: MIRA (Sunday)
+short_title: MIRA Sun
+timetable_label: MIRA Sun
 start: 2027-06-28 16:00:00+01:00
 end: 2027-06-28 18:00:00+01:00
 venue: Green Court
@@ -19,6 +21,7 @@ image_alt: ''
 status: published
 listed: true
 featured: false
+new: false
 draft: false
 ---
 The MIRA Young Enterprise group sells pupil-designed clothing, with discounts available to anyone donating old clothing to promote charity and sustainability.

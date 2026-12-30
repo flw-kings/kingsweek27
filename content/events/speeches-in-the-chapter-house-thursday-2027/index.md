@@ -4,6 +4,8 @@
 id: kw27-speeches-thu
 slug: speeches-in-the-chapter-house-thursday-2027
 title: Speeches in the Chapter House
+short_title: Speeches Chapter
+timetable_label: Speeches
 start: 2027-06-25 13:30:00+01:00
 end: 2027-06-25 14:30:00+01:00
 venue: Chapter House
@@ -19,6 +21,7 @@ image_alt: ''
 status: published
 listed: true
 featured: false
+new: true
 draft: false
 ---
 This long-running annual competition sees a representative from each Remove English class deliver a speech in this inspiring setting. The pupil-led content is a diverse blend of traditional and contemporary rhetoric.

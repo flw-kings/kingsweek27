@@ -1,47 +1,109 @@
+{{ $categoryClass := "other" }}
+{{ with .Params.categories }}
+  {{ $categoryClass = urlize (index . 0) }}
+{{ end }}
+
+{{ $canComplete := false }}
+
+{{ if and (ne .Params.status "cancelled") .Params.start }}
+  {{ $canComplete = true }}
+{{ end }}
+
 <article
-  class="event-card"
+  class="event-card event-category-{{ $categoryClass }}{{ with .Params.image }} event-card--has-image{{ end }}"
+  data-filter-item
   data-start-date="{{ with .Params.start }}{{ dateFormat "2006-01-02" . }}{{ end }}"
   data-venue="{{ .Params.venue | default "" }}"
   data-categories="{{ with .Params.categories }}{{ delimit . "|" }}{{ end }}"
 >
-  {{ with .Params.image }}
-    {{ with $.Resources.GetMatch . }}
-      <div class="event-card-media">
-        <img
-          src="{{ .RelPermalink }}"
-          alt="{{ $.Params.image_alt | default "" }}"
-          loading="lazy"
-          decoding="async"
-        >
-      </div>
+
+{{ if or .Params.new $canComplete }}
+  <div
+    class="event-card-tags"
+    data-event-tags
+    {{ if not .Params.new }}hidden{{ end }}
+  >
+    {{/* Completed first so it sits on the left. */}}
+    {{ if $canComplete }}
+      <span
+        class="event-tag event-tag--completed"
+        data-event-completed
+        data-event-start="{{ dateFormat "2006-01-02T15:04:05Z07:00" .Params.start }}"
+        {{ with .Params.end }}
+          data-event-end="{{ dateFormat "2006-01-02T15:04:05Z07:00" . }}"
+        {{ end }}
+        hidden
+      >Completed</span>
     {{ end }}
+
+    {{/* Auto left margin places NEW at the right edge. */}}
+    {{ if .Params.new }}
+      <span class="event-tag event-tag--new">New</span>
+    {{ end }}
+  </div>
+{{ end }}
+
+
+
+  {{ with .Params.image }}
+    {{ $imagePath := printf "images/events/%s" . }}
+
+    <div class="event-card-media">
+      <img
+        src="{{ $imagePath | relURL }}"
+        alt="{{ $.Params.image_alt | default "" }}"
+        loading="lazy"
+        decoding="async"
+      >
+    </div>
+  {{ end }}
+
+  {{ with .Params.start }}
+    {{ $start := . }}
+    {{ $startISO := dateFormat "2006-01-02T15:04:05Z07:00" $start }}
+
+    <div class="event-card-schedule">
+      <p class="event-card-time">
+        <time datetime="{{ $startISO }}">{{ dateFormat "15:04" $start }}</time>
+
+        {{ with $.Params.end }}
+          <span aria-hidden="true">–</span>
+          <time datetime="{{ dateFormat "2006-01-02T15:04:05Z07:00" . }}">{{ dateFormat "15:04" . }}</time>
+        {{ end }}
+      </p>
+
+      <time
+        class="event-card-date"
+        datetime="{{ dateFormat "2006-01-02" $start }}"
+      >
+        {{ dateFormat "Mon 2 January 2006" $start }}
+      </time>
+    </div>
   {{ end }}
 
   <div class="event-card-body">
     {{ if eq .Params.status "cancelled" }}
-      <p class="cancelled"><strong>Cancelled:</strong> this event will not take place.</p>
-    {{ end }}
-
-    <h3><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
-
-    {{ with .Params.start }}
-      <p class="event-meta">
-        <time datetime="{{ . }}">{{ dateFormat "Mon 2 Jan 2006, 15:04" . }}</time>
+      <p class="cancelled">
+        <strong>Cancelled:</strong> this event will not take place.
       </p>
     {{ end }}
 
+    <h3 class="event-card-title">
+      <a href="{{ .RelPermalink }}">{{ .Title }}</a>
+    </h3>
+
     {{ with .Params.venue }}
-      <p class="event-meta">
+      <p class="event-meta event-card-venue">
         <a href="{{ "venues/" | relURL }}#venue-{{ . | urlize }}">{{ . }}</a>
       </p>
     {{ end }}
 
     {{ with .Params.categories }}
-      <p class="event-meta">{{ delimit . ", " }}</p>
+      <p class="event-meta event-card-categories">{{ delimit . ", " }}</p>
     {{ end }}
 
     {{ with .Params.summary }}
-      <p>{{ . }}</p>
+      <p class="event-card-summary">{{ . }}</p>
     {{ end }}
   </div>
 </article>

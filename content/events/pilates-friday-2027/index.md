@@ -4,6 +4,8 @@
 id: kw27-pilates-fri
 slug: pilates-friday-2027
 title: Pilates (Friday)
+short_title: Pilates Fri
+timetable_label: Pilates Fri
 start: 2027-06-27 16:30:00+01:00
 end: 2027-06-27 17:30:00+01:00
 venue: Lattergate Garden
@@ -19,6 +21,7 @@ image_alt: ''
 status: published
 listed: true
 featured: false
+new: false
 draft: false
 ---
 Take a moment out from a busy King's Week to look after your body with some pilates. All levels are welcome.

@@ -4,6 +4,8 @@
 id: kw27-birleys-lunch
 slug: birleys-lunch-2027
 title: Birley's Lunch
+short_title: Birley's Lunch
+timetable_label: Lunch
 start: 2027-06-27 12:00:00+01:00
 end: 2027-06-27 14:00:00+01:00
 venue: Birley's Playing Fields
@@ -19,6 +21,7 @@ image_alt: ''
 status: published
 listed: true
 featured: false
+new: false
 draft: false
 ---
 Lunch is provided free of charge to School pupils, staff and those bringing a classic car. Other visitors who would like lunch should purchase a ticket.

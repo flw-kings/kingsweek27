@@ -20,7 +20,7 @@ hero_images:
 # Leave attribution blank when no attribution should be displayed.
 quotes:
   - text: "Cool quote 1"
-    attribution: ""
+    attribution: "Peron"
 
   - text: "Coole quote 2"
     attribution: ""

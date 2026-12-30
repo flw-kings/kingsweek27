@@ -4,6 +4,8 @@
 id: kw27-wolves-mon
 slug: the-wolves-monday-2027
 title: The Wolves (Monday)
+short_title: The Wolves Mon
+timetable_label: Wolves Mon
 start: 2027-06-29 13:00:00+01:00
 end: 2027-06-29 14:30:00+01:00
 venue: Malthouse Drama Studio
@@ -19,6 +21,7 @@ image_alt: ''
 status: draft
 listed: false
 featured: false
+new: false
 draft: true
 ---
 A pupil-led production following a girls’ indoor football team as nine teenagers navigate friendship, politics, pressure and growing up. Contains strong language and mature themes; guidance 13+.

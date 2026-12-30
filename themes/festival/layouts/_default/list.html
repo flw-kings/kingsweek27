@@ -1,6 +1,5 @@
 {{ define "main" }}
 <div class="wrap section">
-  <h1>{{ .Title }}</h1>
   {{ $pages := where .Pages "Params.listed" "eq" true }}
   <div class="event-grid">
     {{ range $pages.ByParam "start" }}

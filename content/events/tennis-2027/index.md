@@ -4,6 +4,8 @@
 id: kw27-tennis
 slug: tennis-2027
 title: Tennis
+short_title: Tennis
+timetable_label: Tennis
 start: 2027-06-27 13:00:00+01:00
 end: 2027-06-27 16:00:00+01:00
 venue: Birley's Playing Fields
@@ -19,6 +21,7 @@ image_alt: ''
 status: published
 listed: true
 featured: false
+new: false
 draft: false
 ---
 Enter this doubles tennis tournament with a partner to play alongside our tennis academy pupils. Numbers are limited and spectators are also welcome.

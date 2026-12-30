@@ -4,6 +4,8 @@
 id: kw27-shell-oracy
 slug: shell-oracy-2027
 title: Shell Oracy
+short_title: Shell Oracy
+timetable_label: Oracy
 start: 2027-06-29 09:00:00+01:00
 end: 2027-06-29 12:00:00+01:00
 venue: Various
@@ -19,6 +21,7 @@ image_alt: ''
 status: published
 listed: true
 featured: false
+new: false
 draft: false
 ---
 A round robin of activities offers the potential for one successful pupil to perform in The Encore at the end of the week.

@@ -4,6 +4,8 @@
 id: kw27-music-lunch-thu
 slug: music-at-lunchtime-thursday-2027
 title: Music at Lunchtime (Thursday)
+short_title: Music Lunch Thu
+timetable_label: Music Thu
 start: 2027-06-25 13:30:00+01:00
 end: 2027-06-25 14:15:00+01:00
 venue: Shirley Hall
@@ -19,6 +21,7 @@ image_alt: ''
 status: published
 listed: true
 featured: false
+new: true
 draft: false
 ---
 These chamber music recitals have smaller audiences, but often present the greatest musical diversity and quality of King’s Week.

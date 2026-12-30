@@ -4,6 +4,8 @@
 id: kw27-precincts-fri
 slug: cathedral-precincts-tour-friday-2027
 title: Cathedral Precincts Tour (Friday)
+short_title: Precincts Tour Fri
+timetable_label: Precinct Fri
 start: 2027-06-27 15:00:00+01:00
 end: 2027-06-27 16:00:00+01:00
 venue: Dark Entry
@@ -19,6 +21,7 @@ image_alt: ''
 status: published
 listed: true
 featured: false
+new: false
 draft: false
 ---
 This comprehensive tour includes Meister Omers, the 1160 Water Tower and The Great Cloister, together with stories of archbishops, the 1382 earthquake and daily monastic life.

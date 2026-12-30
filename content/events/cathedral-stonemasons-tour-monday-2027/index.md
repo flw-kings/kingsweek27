@@ -4,6 +4,8 @@
 id: kw27-stonemasons-mon
 slug: cathedral-stonemasons-tour-monday-2027
 title: Cathedral Stonemasons' Tour (Monday)
+short_title: Stonemasons Tour Mon
+timetable_label: Stonemason Mon
 start: 2027-06-29 12:00:00+01:00
 end: 2027-06-29 13:00:00+01:00
 venue: Dark Entry
@@ -19,6 +21,7 @@ image_alt: ''
 status: published
 listed: true
 featured: false
+new: false
 draft: false
 ---
 Join Canterbury Cathedral’s stonemasonry team to learn how they use their age-old craft to conserve this important site for future generations.

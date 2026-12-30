@@ -1,3 +1,7 @@
+/* =========================================================
+   Shared homepage layout and rotators
+   ========================================================= */
+
 .home-hero-grid {
   display: grid;
   gap: clamp(2rem, 5vw, 4rem);
@@ -22,6 +26,8 @@
   margin: 0;
 }
 
+/* Static image styling, including the no-JavaScript fallback. */
+
 .image-rotator-item img {
   width: 100%;
   height: auto;
@@ -29,6 +35,8 @@
   object-fit: cover;
   border-radius: 0.5rem;
 }
+
+/* Enhanced rotators stack their items in the same grid cell. */
 
 .rotator.is-enhanced .rotator-stage {
   display: grid;
@@ -59,30 +67,234 @@
   border-radius: 0;
 }
 
+
+/* =========================================================
+   Hero typography
+   ========================================================= */
+
+.home-hero-title,
+.home-hero-dates,
+.home-hero-intro {
+  font-family: "freight-big-pro", Georgia, "Times New Roman", serif;
+  font-style: normal;
+  font-weight: 500;
+}
+
+.home-hero-title {
+  margin: 0 0 1.5rem;
+  font-size: clamp(2.5rem, 6.5vw, 5rem);
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+.home-hero-dates,
+.home-hero-intro {
+  max-width: 30ch;
+  margin: 0 0 0.85rem;
+  font-size: clamp(1.25rem, 2.5vw, 1.875rem);
+  line-height: 1.25;
+}
+
+.home-hero-intro {
+  margin-bottom: 2rem;
+}
+
+.home-hero-action {
+  margin-top: 2rem;
+}
+
+.home-hero-action .button {
+  font-family: "Open Sans", Arial, Helvetica, sans-serif;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.home-hero-copy .home-hero-title,
+.home-hero-copy .home-hero-dates,
+.home-hero-copy .home-hero-intro {
+  color: #ffffff;
+}
+
+
+/* =========================================================
+   Florence's welcome letter
+   ========================================================= */
+
+.homepage-welcome {
+  padding-block: clamp(2.5rem, 5vw, 4rem);
+}
+
+/*
+ * On desktop, explicitly place the letter and portrait in the same row.
+ * Named areas prevent the portrait from being auto-placed below the letter.
+ */
+
+.homepage-welcome--with-portrait {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1fr) minmax(18rem, 26rem);
+  grid-template-areas: "copy portrait";
+  gap: clamp(2.5rem, 7vw, 6rem);
+  align-items: start;
+}
+
+.homepage-welcome .homepage-content {
+  grid-area: copy;
+  min-width: 0;
+  max-width: 64ch;
+}
+
+.homepage-content {
+  color: #000000;
+  font-family: "Open Sans", Arial, Helvetica, sans-serif;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.homepage-content h2 {
+  margin: 0 0 1.25rem;
+  color: #000000;
+  font-family: "freight-big-pro", Georgia, "Times New Roman", serif;
+  font-size: clamp(2rem, 4vw, 2.5rem);
+  font-style: normal;
+  font-weight: 500;
+  line-height: 1.15;
+}
+
+.homepage-content p {
+  margin: 0 0 1rem;
+}
+
+.homepage-content>p:last-child {
+  margin-top: 1.25rem;
+  margin-bottom: 0;
+  font-weight: 600;
+}
+
+.homepage-welcome .florence-portrait {
+  grid-area: portrait;
+  align-self: start;
+  float: none;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+}
+
+.homepage-welcome .florence-portrait img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 11 / 10;
+  object-fit: cover;
+  border-radius: 0;
+}
+
+/* Stack the portrait below the letter on smaller screens. */
+
+@media (max-width: 48rem) {
+  .homepage-welcome--with-portrait {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "copy"
+      "portrait";
+    gap: 2rem;
+  }
+
+  .homepage-welcome .florence-portrait {
+    justify-self: center;
+    width: min(100%, 26rem);
+    margin: 0;
+  }
+}
+
+
+/* =========================================================
+   Homepage quotations
+   ========================================================= */
+
 .quote-band {
   background: var(--surface);
-  border-block: 1px solid var(--border);
+  border: 0;
+  border-block: 0;
+  box-shadow: none;
+}
+
+.quote-band-inner {
+  padding-block: clamp(3rem, 6vw, 5rem);
 }
 
 .quote-rotator {
-  max-width: 60rem;
+  max-width: 70rem;
 }
 
-.homepage-quote {
+/*
+ * The quotation mark occupies the first column.
+ * The quotation and its optional attribution occupy the second.
+ */
+
+.quote-rotator-item {
+  display: grid;
+  grid-template-columns:
+    clamp(3rem, 6vw, 5rem) minmax(0, 1fr);
+  column-gap: clamp(1rem, 2vw, 1.5rem);
+  align-items: start;
+}
+
+.homepage-quote-mark {
+  grid-column: 1;
+  grid-row: 1;
+  color: var(--primary);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(4.5rem, 8vw, 6.5rem);
+  line-height: 0.75;
+}
+
+.quote-rotator .homepage-quote {
+  grid-column: 2;
+  grid-row: 1;
+  display: block;
+  min-width: 0;
   margin: 0;
 }
 
 .homepage-quote p {
-  margin-top: 0;
-  font-family: var(--font-heading);
-  font-size: clamp(1.25rem, 3vw, 1.8rem);
-  line-height: 1.4;
+  max-width: 34ch;
+  margin: 0;
+  color: #000000;
+  font-family: "freight-big-pro", Georgia, "Times New Roman", serif;
+  font-size: clamp(1.875rem, 4vw, 3.125rem);
+  font-style: normal;
+  font-weight: 500;
+  line-height: 1.2;
+  overflow-wrap: break-word;
 }
 
 .homepage-quote-attribution {
-  margin-top: 0.75rem;
-  color: var(--muted);
+  grid-column: 2;
+  grid-row: 2;
+  margin: 1.25rem 0 0;
+  color: #000000;
+  font-family: "Open Sans", Arial, Helvetica, sans-serif;
+  font-size: clamp(1rem, 2vw, 1.25rem);
+  font-weight: 700;
+  line-height: 1.4;
 }
+
+@media (max-width: 37.5rem) {
+  .quote-rotator-item {
+    grid-template-columns: 3rem minmax(0, 1fr);
+    column-gap: 0.5rem;
+  }
+
+  .homepage-quote-mark {
+    font-size: 4rem;
+  }
+}
+
+
+/* =========================================================
+   Optional rotator controls
+   ========================================================= */
 
 .rotator-controls {
   display: flex;
@@ -116,8 +328,143 @@
   font-size: 0.9rem;
 }
 
+
+/* =========================================================
+   Reduced motion
+   ========================================================= */
+
 @media (prefers-reduced-motion: reduce) {
   .rotator.is-enhanced .rotator-item {
     transition: none;
   }
+}
+
+/* =========================================================
+   Split-colour homepage hero
+   ========================================================= */
+
+.hero {
+  background: linear-gradient(to right,
+      var(--kw-blue) 0%,
+      var(--kw-blue) 70%,
+      var(--kw-pink) 70%,
+      var(--kw-pink) 100%);
+}
+
+/*
+ * Once the hero content stacks, use one colour behind all the copy.
+ * The photograph rotator remains in place.
+ */
+
+@media (max-width: 56rem) {
+  .hero {
+    background: var(--kw-blue);
+  }
+}
+
+
+/* =========================================================
+   Four-box countdown
+   ========================================================= */
+
+.home-hero-copy .festival-countdown {
+  width: min(100%, 35rem);
+  margin: 0 0 2rem;
+  color: #ffffff;
+}
+
+.festival-countdown-label {
+  margin: 0 0 0.75rem;
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
+.festival-countdown-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(0.35rem, 1.2vw, 0.75rem);
+}
+
+.festival-countdown-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  min-height: clamp(5.25rem, 10vw, 7rem);
+  padding: 0.7rem 0.25rem;
+  background: #ffffff;
+  border-radius: 3px;
+  text-align: center;
+}
+
+.festival-countdown-value {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  color: var(--accent);
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 4.2vw, 3.25rem);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.festival-countdown-unit {
+  flex: none;
+  margin-top: 0.4rem;
+  color: #5f6368;
+  font-family: var(--font-body);
+  font-size: clamp(0.58rem, 1.2vw, 0.72rem);
+  font-variant-caps: all-small-caps;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  text-align: center;
+  text-transform: lowercase;
+  white-space: nowrap;
+}
+
+.festival-countdown-fallback,
+.festival-countdown-message {
+  margin: 0;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+
+/* =========================================================
+   Standalone pupil artwork
+   ========================================================= */
+
+.homepage-artwork {
+  background: #ffffff;
+}
+
+.homepage-artwork-inner {
+  padding-block: clamp(2.5rem, 6vw, 5rem);
+}
+
+.homepage-artwork-inner>h2 {
+  margin: 0 0 clamp(1.5rem, 3vw, 2.5rem);
+  color: #000000;
+}
+
+.homepage-artwork-figure {
+  margin: 0;
+}
+
+.homepage-artwork-image {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.homepage-artwork-credit {
+  margin-top: 0.85rem;
+  color: var(--muted);
+  font-size: 0.9rem;
 }

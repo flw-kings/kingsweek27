@@ -4,6 +4,8 @@
 id: kw27-bikes-sun
 slug: classic-bikes-sunday-2027
 title: Classic Bikes (Sunday)
+short_title: Classic Bikes Sun
+timetable_label: Bikes Sun
 start: 2027-06-28 16:00:00+01:00
 end: 2027-06-28 18:00:00+01:00
 venue: Green Court
@@ -19,6 +21,7 @@ image_alt: ''
 status: published
 listed: true
 featured: false
+new: false
 draft: false
 ---
 Cycle around the Green Court on a classic bicycle, taking in the sites at a leisurely pace or racing a friend in what may turn out to be a rather uneven contest!

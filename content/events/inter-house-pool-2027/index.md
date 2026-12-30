@@ -4,6 +4,8 @@
 id: kw27-pool
 slug: inter-house-pool-2027
 title: Inter-house Pool
+short_title: Inter-house Pool
+timetable_label: Pool
 start: 2027-06-25 12:00:00+01:00
 end: 2027-06-25 13:00:00+01:00
 venue: Galpin's
@@ -19,6 +21,7 @@ image_alt: ''
 status: published
 listed: true
 featured: false
+new: true
 draft: false
 ---
 Many pupils know the pool abilities of others in their own house, but how do the different house leagues match up?

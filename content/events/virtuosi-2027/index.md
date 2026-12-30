@@ -4,6 +4,8 @@
 id: kw27-virtuosi
 slug: virtuosi-2027
 title: Virtuosi
+short_title: Virtuosi
+timetable_label: Virtuosi
 start: 2027-06-28 19:30:00+01:00
 end: 2027-06-28 22:00:00+01:00
 venue: Shirley Hall
@@ -19,6 +21,7 @@ image_alt: ''
 status: published
 listed: true
 featured: false
+new: false
 draft: false
 ---
 The King’s School Chamber Orchestra presents an eclectic programme including music by Ravel, Mendelssohn, Saint-Saëns and Schubert.

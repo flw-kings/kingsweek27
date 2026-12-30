@@ -4,6 +4,8 @@
 id: kw27-tea-sun
 slug: tea-and-cake-sunday-2027
 title: Tea and Cake (Sunday)
+short_title: Tea & Cake Sun
+timetable_label: Tea Sun
 start: 2027-06-28 10:00:00+01:00
 end: 2027-06-28 12:00:00+01:00
 venue: Green Court
@@ -19,6 +21,7 @@ image_alt: ''
 status: published
 listed: true
 featured: false
+new: false
 draft: false
 ---
 By way of afternoon refreshment, there will be tea and water refill. Please bring your own reusable bottle to refill.

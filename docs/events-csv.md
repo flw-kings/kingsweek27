@@ -24,7 +24,7 @@ The maintainer prepares this CSV deliberately. There is no general workbook impo
 
 ## Exact schema
 
-The header must contain exactly these 18 columns, in this order:
+The header must contain exactly these 20 columns, in this order:
 
 ```text
 id,slug,title,start,end,venue,categories,summary,description,ticketed,price,ticket_url,ticket_notes,image,image_alt,status,listed,featured
@@ -523,7 +523,7 @@ Repeated synchronisation runs are idempotent. Unchanged files are not rewritten.
 
 Before committing, check:
 
-- The header still contains exactly the 18 approved columns.
+- The header still contains exactly the 20 approved columns.
 - Dates and timezone offsets are correct.
 - Ticket requirement and price have not been conflated.
 - Public links work and use appropriate URLs.

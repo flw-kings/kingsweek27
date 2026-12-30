@@ -27,6 +27,8 @@ CSV_FIELDS = (
     "id",
     "slug",
     "title",
+    "short_title",
+    "timetable_label",
     "start",
     "end",
     "venue",
@@ -42,6 +44,7 @@ CSV_FIELDS = (
     "status",
     "listed",
     "featured",
+    "new",
 )
 
 REQUIRED_FIELDS = (
@@ -79,6 +82,7 @@ class Event:
     ticketed: bool
     listed: bool
     featured: bool
+    new: bool
 
     @property
     def id(self) -> str:
@@ -102,6 +106,8 @@ class Event:
             "id": self.id,
             "slug": self.slug,
             "title": values["title"],
+            "short_title": values["short_title"],
+            "timetable_label": values["timetable_label"],
             "start": start,
             "end": end,
             "venue": values["venue"],
@@ -116,6 +122,7 @@ class Event:
             "status": values["status"],
             "listed": self.listed,
             "featured": self.featured,
+            "new": self.new,
             "draft": values["status"] == "draft",
         }
 
@@ -214,6 +221,7 @@ def _validate_row(
     ticketed = parse_boolean("ticketed")
     listed = parse_boolean("listed")
     featured = parse_boolean("featured", blank_means_false=True)
+    new_event = parse_boolean("new", blank_means_false=True)
 
     ticket_url = values["ticket_url"]
     if ticket_url:
@@ -261,6 +269,7 @@ def _validate_row(
         ticketed=ticketed,
         listed=listed,
         featured=featured,
+        new=new_event,
     )
 
 

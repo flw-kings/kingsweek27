@@ -4,6 +4,8 @@
 id: kw27-academic-final
 slug: academic-challenge-final-2027
 title: Academic Challenge (Final)
+short_title: Academic Final
+timetable_label: Acad Final
 start: 2027-06-29 12:00:00+01:00
 end: 2027-06-29 12:30:00+01:00
 venue: Green Court Pod
@@ -19,6 +21,7 @@ image_alt: ''
 status: published
 listed: true
 featured: false
+new: false
 draft: false
 ---
 Teachers and pupils representing various academic departments face off in a live general knowledge quiz.

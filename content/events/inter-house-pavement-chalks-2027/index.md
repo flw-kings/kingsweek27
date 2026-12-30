@@ -4,6 +4,8 @@
 id: kw27-chalks
 slug: inter-house-pavement-chalks-2027
 title: Inter-house Pavement Chalks
+short_title: Pavement Chalks
+timetable_label: Chalks
 start: 2027-06-27 12:00:00+01:00
 end: 2027-06-27 13:00:00+01:00
 venue: Linacre
@@ -19,6 +21,7 @@ image_alt: ''
 status: published
 listed: true
 featured: false
+new: false
 draft: false
 ---
 Teams compete in a fast-paced relay to create the most beautiful pavement art.

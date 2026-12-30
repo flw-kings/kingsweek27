@@ -193,24 +193,14 @@ class HugoSiteTests(unittest.TestCase):
         self.assertTrue(path.is_file(), f"Expected generated file: {path}")
         return path.read_text(encoding="utf-8")
 
-    def test_homepage_listing_and_featuring(self):
+    def test_homepage_shows_only_featured_events(self):
         homepage = self.read_html("index.html")
 
         self.assertIn("<h2>Featured events</h2>", homepage)
-        self.assertIn("<h2>All events</h2>", homepage)
+        self.assertNotIn("<h2>All events</h2>", homepage)
 
-        featured_html = homepage.split(
-            "<h2>Featured events</h2>",
-            1,
-        )[1].split(
-            "<h2>All events</h2>",
-            1,
-        )[0]
-
-        all_events_html = homepage.split("<h2>All events</h2>", 1)[1]
-
-        self.assertEqual(card_slugs(featured_html), FEATURED_EVENTS)
-        self.assertEqual(card_slugs(all_events_html), LISTED_EVENTS)
+        # Featured cards are now the only event cards on the homepage.
+        self.assertEqual(card_slugs(homepage), FEATURED_EVENTS)
 
         homepage_text = visible_text(homepage)
         self.assertNotIn("Festival Film Screening", homepage_text)

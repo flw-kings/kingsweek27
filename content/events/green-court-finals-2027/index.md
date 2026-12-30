@@ -4,6 +4,8 @@
 id: kw27-green-court-finals
 slug: green-court-finals-2027
 title: Green Court Finals
+short_title: GC Finals
+timetable_label: GC Finals
 start: 2027-06-25 16:15:00+01:00
 end: 2027-06-25 17:00:00+01:00
 venue: Green Court
@@ -19,6 +21,7 @@ image_alt: ''
 status: published
 listed: true
 featured: false
+new: false
 draft: false
 ---
 Pupils in six different races will run two to three laps in a bid for their house to win the Catterall and Brookes silver cups.

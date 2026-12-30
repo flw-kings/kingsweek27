@@ -4,6 +4,8 @@
 id: kw27-come-sun-senior
 slug: come-from-away-sunday-senior-2027
 title: Come From Away (Sunday - Senior Cast)
+short_title: Come From Away Sun Sen
+timetable_label: CFA Sun Sen
 start: 2027-06-28 20:00:00+01:00
 end: 2027-06-28 21:30:00+01:00
 venue: Malthouse
@@ -19,6 +21,7 @@ image_alt: ''
 status: published
 listed: true
 featured: false
+new: false
 draft: false
 ---
 Come From Away tells the true story of Gander, Newfoundland, which welcomed nearly 7,000 stranded airline passengers when US airspace closed after 9/11. The musical celebrates unexpected friendships, community spirit and generosity.
