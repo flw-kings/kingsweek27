@@ -33,6 +33,10 @@ class SyncEventsTests(unittest.TestCase):
             "start": "2026-06-23T14:30:00+01:00",
             "end": "2026-06-23T15:30:00+01:00",
             "venue": "Festival Hall",
+            "wet_weather_venue": "",
+            "is_wet_weather": "false",
+            "youtube_id": "",
+            "new": "",
             "categories": "Music|Dance",
             "summary": "Initial summary",
             "description": "Initial description",
@@ -128,55 +132,31 @@ class SyncEventsTests(unittest.TestCase):
             friday_path.read_text(encoding="utf-8").endswith("Friday description\n")
         )
 
-    def test_update_preserves_body_bundle_and_other_occurrence(self):
-        thursday = self.row(
-            id="thursday",
-            slug="dance-thursday",
-            description="Original Thursday description",
-        )
-        friday = self.row(
-            id="friday",
-            slug="dance-friday",
-            description="Original Friday description",
-        )
-        self.write_csv([thursday, friday])
+    def test_update_regenerates_body_and_preserves_other_bundle_files(self):
+        row = self.row(description="Original description")
+        self.write_csv([row])
         self.sync()
 
-        thursday_path = self.content_root / "dance-thursday" / "index.md"
-        friday_path = self.content_root / "dance-friday" / "index.md"
-
-        thursday_path.write_bytes(
-            thursday_path.read_bytes() + b"\nManual **Thursday** edit.\n"
+        destination = self.content_root / "event-one" / "index.md"
+        destination.write_bytes(
+            destination.read_bytes() + b"\nManual edit that must not survive.\n"
         )
-        friday_before = friday_path.read_bytes()
 
-        image = thursday_path.parent / "dance.jpg"
-        notes = thursday_path.parent / "notes.txt"
-        image.write_bytes(b"fake image bytes")
-        notes.write_text("keep me", encoding="utf-8")
+        asset = destination.parent / "keep.txt"
+        asset.write_text("keep me", encoding="utf-8")
 
-        thursday["summary"] = "Updated summary"
-        thursday["description"] = "CSV description must not be re-imported"
-        self.write_csv([thursday, friday])
-
+        row["description"] = "First paragraph with _italics_.\r\n\r\nSecond paragraph."
+        self.write_csv([row])
         result = self.sync()
 
+        text = destination.read_text(encoding="utf-8")
+
         self.assertEqual(result.updated, 1)
-        self.assertEqual(result.unchanged, 1)
-        self.assertEqual(
-            self.metadata(thursday_path)["summary"],
-            "Updated summary",
-        )
         self.assertTrue(
-            thursday_path.read_bytes().endswith(b"\nManual **Thursday** edit.\n")
+            text.endswith("First paragraph with _italics_.\n\nSecond paragraph.\n")
         )
-        self.assertNotIn(
-            "CSV description must not be re-imported",
-            thursday_path.read_text(encoding="utf-8"),
-        )
-        self.assertEqual(friday_path.read_bytes(), friday_before)
-        self.assertEqual(image.read_bytes(), b"fake image bytes")
-        self.assertEqual(notes.read_text(encoding="utf-8"), "keep me")
+        self.assertNotIn("Manual edit", text)
+        self.assertEqual(asset.read_text(encoding="utf-8"), "keep me")
 
     def test_check_idempotence_and_outdated_detection(self):
         row = self.row()
@@ -294,6 +274,21 @@ class SyncEventsTests(unittest.TestCase):
 
     def test_invalid_values_are_rejected(self):
         cases = [
+            ("numeric wet weather flag", {"is_wet_weather": "1"}),
+            ("blank wet weather flag", {"is_wet_weather": ""}),
+            (
+                "enabled wet weather without alternate venue",
+                {"is_wet_weather": "true", "wet_weather_venue": ""},
+            ),
+            ("invalid YouTube ID", {"youtube_id": "not a video"}),
+            (
+                "non-YouTube video URL",
+                {"youtube_id": "https://example.org/watch?v=Y6mWu1aB7JY"},
+            ),
+            (
+                "YouTube lookalike host",
+                {"youtube_id": "https://youtube.com.example.org/watch?v=Y6mWu1aB7JY"},
+            ),
             ("missing id", {"id": ""}),
             ("missing slug", {"slug": ""}),
             ("missing title", {"title": ""}),
@@ -380,21 +375,79 @@ class SyncEventsTests(unittest.TestCase):
 
         self.assertEqual(destination.read_bytes(), malformed)
 
-    def test_orphans_are_reported_but_never_deleted(self):
+    def test_removed_csv_event_is_deleted(self):
         first = self.row()
         second = self.row(id="event-2", slug="event-two")
         self.write_csv([first, second])
         self.sync()
 
-        orphan_path = self.content_root / "event-two" / "index.md"
-        orphan_before = orphan_path.read_bytes()
+        removed_page = self.content_root / "event-two" / "index.md"
+        retained_asset = removed_page.parent / "keep.txt"
+        retained_asset.write_text("keep me", encoding="utf-8")
 
         self.write_csv([first])
         result = self.sync()
 
-        self.assertEqual(len(result.orphans), 1)
-        self.assertIn("event-2", result.orphans[0])
-        self.assertEqual(orphan_path.read_bytes(), orphan_before)
+        self.assertEqual(result.deleted, 1)
+        self.assertFalse(removed_page.exists())
+        self.assertTrue(retained_asset.exists())
+
+    def test_youtube_entries_are_normalised_in_order(self):
+        row = self.row(
+            youtube_id=(
+                "Y6mWu1aB7JY\n\n"
+                "https://youtu.be/dQw4w9WgXcQ\n"
+                "https://www.youtube.com/watch?v=M7lc1UVf-VE&t=10\n"
+                "https://www.youtube.com/embed/Y6mWu1aB7JY\n"
+                "https://www.youtube.com/shorts/dQw4w9WgXcQ"
+            )
+        )
+        self.write_csv([row])
+        self.sync()
+
+        metadata = self.metadata(self.content_root / "event-one" / "index.md")
+
+        self.assertEqual(
+            metadata["youtube_ids"],
+            [
+                "Y6mWu1aB7JY",
+                "dQw4w9WgXcQ",
+                "M7lc1UVf-VE",
+                "Y6mWu1aB7JY",
+                "dQw4w9WgXcQ",
+            ],
+        )
+
+    def test_wet_weather_selects_effective_venue(self):
+        row = self.row(
+            venue="Festival Hall",
+            wet_weather_venue="Festival Wet-Weather Hall",
+            is_wet_weather="false",
+        )
+        self.write_csv([row])
+        self.sync()
+
+        destination = self.content_root / "event-one" / "index.md"
+        metadata = self.metadata(destination)
+
+        self.assertEqual(metadata["venue"], "Festival Hall")
+        self.assertFalse(metadata["is_wet_weather"])
+
+        row["is_wet_weather"] = "true"
+        self.write_csv([row])
+        self.sync()
+
+        metadata = self.metadata(destination)
+        self.assertEqual(metadata["venue"], "Festival Wet-Weather Hall")
+        self.assertEqual(metadata["usual_venue"], "Festival Hall")
+        self.assertTrue(metadata["is_wet_weather"])
+
+    def test_excel_utf8_bom_is_accepted(self):
+        self.write_csv([self.row()])
+        self.csv_path.write_bytes(b"\xef\xbb\xbf" + self.csv_path.read_bytes())
+
+        result = self.sync()
+        self.assertEqual(result.created, 1)
 
     def test_id_and_slug_changes_require_manual_intervention(self):
         row = self.row()

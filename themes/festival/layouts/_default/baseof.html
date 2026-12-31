@@ -85,17 +85,31 @@
   </header>
 
   <main id="main">
-  {{ if not $hasCustomHero }}
-    <div class="page-masthead">
-      <div class="wrap page-masthead-inner">
-        <h1>{{ .Title }}</h1>
+{{ if not $hasCustomHero }}
+  <div class="page-masthead">
+    <div class="wrap page-masthead-inner">
+      <h1>{{ .Title }}</h1>
 
-        {{ with .Params.description }}
-          <p class="page-masthead-description">{{ . }}</p>
-        {{ end }}
-      </div>
+      {{ with .Params.description }}
+        <p class="page-masthead-description">{{ . }}</p>
+      {{ end }}
+
+      {{ if eq .Section "timetable" }}
+        <p class="page-masthead-action">
+          <a
+            class="button"
+            href="{{ "downloads/kings-week-timetable.pdf" | relURL }}"
+            download
+          >
+            Download the A3 timetable (PDF)
+            <span aria-hidden="true">→</span>
+          </a>
+        </p>
+      {{ end }}
     </div>
-  {{ end }}
+  </div>
+{{ end }}
+
 
   {{ block "main" . }}{{ end }}
 </main>

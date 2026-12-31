@@ -1,4 +1,4 @@
-baseURL = "http://localhost:1313/"
+baseURL = "https://flw-kings.github.io/kingsweek27/"
 locale = "en-GB"
 title = "King's Week 2027"
 theme = "festival"

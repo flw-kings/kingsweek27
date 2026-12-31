@@ -1,0 +1,104 @@
+name: Build and deploy site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  # Pin these rather than silently changing build tools on every deployment.
+  HUGO_VERSION: "0.128.0"
+  TYPST_VERSION: "0.13.1"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install Python dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Install Hugo
+        run: |
+          curl -fsSL \
+            "https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_${HUGO_VERSION}_linux-amd64.tar.gz" \
+            -o /tmp/hugo.tar.gz
+          tar -xzf /tmp/hugo.tar.gz -C /tmp hugo
+          sudo install -m 0755 /tmp/hugo /usr/local/bin/hugo
+          hugo version
+
+      - name: Install Typst
+        run: |
+          curl -fsSL \
+            "https://github.com/typst/typst/releases/download/v${TYPST_VERSION}/typst-x86_64-unknown-linux-musl.tar.xz" \
+            -o /tmp/typst.tar.xz
+          tar -xJf /tmp/typst.tar.xz -C /tmp
+          sudo install -m 0755 \
+            /tmp/typst-x86_64-unknown-linux-musl/typst \
+            /usr/local/bin/typst
+          typst --version
+
+      - name: Generate event content and run tests
+        env:
+          HUGO_REQUIRED: "1"
+        run: |
+          python scripts/sync_events.py
+          python -m unittest discover -s tests -v
+
+
+
+      - name: Build printable timetable
+        run: |
+          python scripts/layout.py
+          mkdir -p static/downloads
+          typst compile \
+            --root . \
+            scripts/timetable.typ \
+            static/downloads/kings-week-timetable.pdf
+
+      - name: Build Hugo site
+        run: hugo --environment production --gc
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

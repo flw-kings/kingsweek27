@@ -381,6 +381,29 @@ class HugoSiteTests(unittest.TestCase):
         )
         self.assertNotIn("Venue:", exhibition_text)
 
+    def test_description_videos_and_wet_weather_are_rendered(self):
+        html = self.read_html(
+            "events",
+            "amazing-dance-thursday",
+            "index.html",
+        )
+        text = visible_text(html)
+
+        self.assertIn("<em>public-safe emphasis</em>", html)
+        self.assertIn("A second paragraph for the Thursday performance.", text)
+
+        self.assertEqual(html.count('class="event-video"'), 3)
+
+        first = html.index("youtube-nocookie.com/embed/Y6mWu1aB7JY")
+        second = html.index("youtube-nocookie.com/embed/dQw4w9WgXcQ")
+        third = html.index("youtube-nocookie.com/embed/M7lc1UVf-VE")
+        self.assertLess(first, second)
+        self.assertLess(second, third)
+
+        self.assertIn("Festival Wet-Weather Hall", text)
+        self.assertIn("Wet weather venue", text)
+        self.assertIn("Usually Festival Hall", text)
+
 
 if __name__ == "__main__":
     unittest.main()

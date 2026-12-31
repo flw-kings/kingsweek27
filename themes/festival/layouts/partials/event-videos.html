@@ -1,0 +1,18 @@
+{{ $youtubeIDs := .Params.youtube_ids | default (slice) }}
+
+{{ if $youtubeIDs }}
+  <div class="event-videos">
+    {{ range $index, $id := $youtubeIDs }}
+      <div class="event-video">
+        <iframe
+          src="{{ printf "https://www.youtube-nocookie.com/embed/%s" $id }}"
+          title="{{ printf "%s — YouTube video %d" $.Title (add $index 1) }}"
+          loading="lazy"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowfullscreen
+          referrerpolicy="strict-origin-when-cross-origin"
+        ></iframe>
+      </div>
+    {{ end }}
+  </div>
+{{ end }}

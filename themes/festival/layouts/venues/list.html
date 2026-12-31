@@ -3,25 +3,8 @@
   {{ with .Content }}
     <div class="prose">{{ . }}</div>
   {{ end }}
-  <section class="venue-virtual-tour" aria-labelledby="venue-virtual-tour-heading">
-    <h2 id="venue-virtual-tour-heading">Explore the venue in 360°</h2>
 
-    <div class="venue-virtual-tour-frame">
-      <iframe
-        src="https://studio.360virtualtours.co.uk/published/682dd921b6e25ba4c9f564e3"
-        title="360° virtual tour of the venue"
-        loading="lazy"
-        allowfullscreen
-        referrerpolicy="strict-origin-when-cross-origin"
-      ></iframe>
-    </div>
-  </section>
-
-  <p>
-    Publicly listed events grouped by venue. Events without a public venue
-    remain available in the
-    <a href="{{ "events/" | relURL }}">full timetable</a>.
-  </p>
+  
 
   {{ $events := where site.RegularPages "Section" "events" }}
   {{ $events = where $events "Params.listed" "eq" true }}
@@ -44,7 +27,20 @@
       </ul>
     </nav>
 
-    {{ range $venueNames }}
+    <section class="venue-virtual-tour" aria-labelledby="venue-virtual-tour-heading">
+
+      <div class="venue-virtual-tour-frame">
+        <iframe
+          src="https://studio.360virtualtours.co.uk/published/682dd921b6e25ba4c9f564e3"
+          title="360° virtual tour of the venue"
+          loading="lazy"
+          allowfullscreen
+          referrerpolicy="strict-origin-when-cross-origin"
+        ></iframe>
+      </div>
+    </section>
+
+        {{ range $venueNames }}
       {{ $venueName := . }}
       {{ $venueEvents := where $events "Params.venue" "eq" $venueName }}
 
@@ -60,5 +56,8 @@
   {{ else }}
     <p>No listed venues yet.</p>
   {{ end }}
+
 </div>
 {{ end }}
+
+

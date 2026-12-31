@@ -1,0 +1,42 @@
+[document]
+title = "King's Week Schedule 2027"
+# subtitle = "24 June – 1 July 2027"
+
+[layout]
+# "portrait" is also supported, but landscape gives much more time-axis space.
+orientation = "landscape"
+
+day_start = "08:00"
+day_end = "23:00"
+
+# Short events are widened sufficiently to hold some text.
+min_event_width = 14.0
+
+# Height of one overlap lane within a day.
+lane_height = 4.0
+
+# Horizontal clearance between displayed event intervals.
+gap = 0.2
+
+# Grow event boxes vertically into otherwise unused lanes.
+auto_grow = false
+
+row_gap = 0.5
+debug = false
+
+# Normally calculated from the paper orientation.
+# max_body_height = 110
+
+# Examples:
+
+# [events.kw27-sixth-form-thu]
+# lane = 1
+# span = 2
+
+# [events.kw27-first-aid-thu-am]
+# lane = 3
+
+# [events.some-event-id]
+# min_width = 28
+# nudge_x = 1.5
+# compact = true

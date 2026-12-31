@@ -94,15 +94,27 @@
           {{ end }}
 
           {{ with .Params.venue }}
+            {{ $venue := . }}
+
             <div>
               <dt>Venue</dt>
               <dd>
-                <a href="{{ "venues/" | relURL }}#venue-{{ . | urlize }}">
-                  {{ . }}
+                <a href="{{ "venues/" | relURL }}#venue-{{ $venue | urlize }}">
+                  {{ $venue }}
                 </a>
+
+                {{ if $.Params.is_wet_weather }}
+                  <span class="event-wet-weather-label">Wet weather venue</span>
+
+                  {{ with $.Params.usual_venue }}
+                    <span class="event-wet-weather-usual">Usually {{ . }}</span>
+                  {{ end }}
+                {{ end }}
               </dd>
             </div>
           {{ end }}
+
+
 
           {{ with .Params.price }}
             <div>
@@ -147,9 +159,10 @@
   <div
     class="wrap section event-single-content{{ if not $showTickets }} event-single-content--no-tickets{{ end }}"
   >
-    <div class="prose event-description">
-      {{ .Content }}
-    </div>
+<div class="prose event-description">
+  {{ .Content }}
+  {{ partial "event-videos.html" . }}
+</div>
 
     {{ if $showTickets }}
       <aside
