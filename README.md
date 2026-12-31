@@ -1,32 +1,30 @@
-# Festival website
+# King’s Week website
 
-A Hugo website for dated festival event pages.
+A Hugo website for King’s Week, providing:
 
-The site uses:
+- Event pages generated from a public CSV file.
+- Event listings with search and day, venue, and category filters.
+- Venue-grouped event listings and optional venue location descriptions.
+- A web timetable and a downloadable A3 PDF timetable.
+- A configurable homepage with a countdown, image rotator, quotations, and featured events.
+- Python unit tests and Hugo build tests.
+- Automated deployment to GitHub Pages.
 
-- A curated, public UTF-8 CSV file for event metadata.
-- One Hugo leaf page bundle for each dated event occurrence.
-- A Python script that creates and synchronises event pages.
-- Markdown bodies that remain under the maintainer’s control.
-- A small local Hugo theme with plain CSS.
-- Python unit tests and optional Hugo build tests.
-
-The current event data is fictional sample data. It is not a confirmed festival programme.
-
-## Documentation
-
-- [Public event CSV and maintenance guide](docs/events-csv.md)
-- [Hugo documentation](https://gohugo.io/documentation/)
+The current event data is fictional sample data and is not a confirmed festival programme.
 
 ## Requirements
 
 - Python 3.12 or newer.
 - Hugo 0.128.0 or newer.
+- Typst when building the printable timetable.
 - Git.
 
 Python dependencies are listed in `requirements.txt`. The site does not require Node, a JavaScript framework, a database, or a third-party Hugo theme.
 
-The theme declares Hugo 0.128.0 as its minimum version. A specific Hugo version will be pinned when automated deployment is added.
+For consistency with deployment, use the versions pinned in `.github/workflows/deploy.yml`:
+
+- Hugo 0.173.2.
+- Typst 0.13.1.
 
 ## Initial setup
 
@@ -40,7 +38,7 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
-On Windows, create the environment with `py -3.12 -m venv .venv` if appropriate. Activate it with:
+On Windows, create the environment with `py -3.12 -m venv .venv` if appropriate, then activate it with:
 
 ```powershell
 .venv\Scripts\Activate.ps1
@@ -48,29 +46,64 @@ On Windows, create the environment with `py -3.12 -m venv .venv` if appropriate.
 
 Install Hugo using the [Hugo installation instructions](https://gohugo.io/installation/). The standard edition is sufficient because the site does not use Sass or Hugo asset pipelines.
 
-## Generate event pages
+Install Typst using the [Typst installation instructions](https://github.com/typst/typst#installation) if you need to build the PDF locally.
 
-The public event metadata lives in:
+## Event content
+
+### Authoritative CSV
+
+Public event metadata and event descriptions live in:
 
 ```text
 data/events.csv
 ```
 
-Generate or update the event pages with:
+The CSV owns each event’s complete generated `index.md`, including both its YAML front matter and its Markdown body.
+
+The CSV is public source data. Draft status does not make a CSV row private, so do not place unapproved or private information in it.
+
+The header must contain exactly the expected 24 columns, in the existing order. Extra columns, missing columns, and malformed rows are rejected. UTF-8 is supported, including the optional byte-order mark added by some spreadsheet applications.
+
+Important field rules include:
+
+- `id` and `slug` must be unique.
+- `id`, `slug`, `title`, `start`, `ticketed`, `is_wet_weather`, `status`, and `listed` are required.
+- Slugs use lowercase letters, numbers, and hyphens.
+- `start` must be an ISO 8601 date/time with a timezone offset, for example `2027-06-25T13:30:00+01:00`.
+- When supplied, `end` must use the same format and be later than `start`.
+- `ticketed`, `is_wet_weather`, and `listed` must be exactly `true` or `false`.
+- `featured` and `new` may be blank or exactly `true` or `false`.
+- `status` must be `draft`, `published`, or `cancelled`.
+- Multiple categories are separated with `|`.
+- Multiline descriptions and YouTube entries must be correctly quoted as CSV fields.
+
+The website can display an event without an end time. The printable timetable, however, only includes published, listed events with both a valid start and end. Its events must also start and end on the same date and fit within the configured printable time range.
+
+### Generate or update event pages
+
+Run:
 
 ```bash
 python scripts/sync_events.py
 ```
 
-The script creates pages at:
+The script validates the complete CSV and plans all changes before writing anything. It then generates pages at:
 
 ```text
 content/events/<slug>/index.md
 ```
 
-It reports the numbers of created, updated, unchanged, and orphaned pages.
+It reports created, updated, unchanged, and deleted pages.
 
-Commit the generated Markdown with the CSV changes. Deployment should use the committed content rather than regenerate it.
+Generated event `index.md` files are ignored by Git. Do not edit them manually: front-matter and Markdown-body edits will be overwritten by the next synchronisation.
+
+For each event:
+
+- Front matter comes from the CSV metadata.
+- The Markdown body comes from the CSV `description` field.
+- Other files in the event’s page bundle are preserved.
+- Removing a CSV row deletes that event’s generated `index.md`, but does not remove other bundle files or directories.
+- Changing an existing event’s ID or slug may require manual removal or reorganisation of stale generated content before rerunning the script. The synchroniser deliberately refuses ambiguous replacements.
 
 ### Check without writing
 
@@ -78,7 +111,7 @@ Commit the generated Markdown with the CSV changes. Deployment should use the co
 python scripts/sync_events.py --check
 ```
 
-This validates the CSV and compares it with the generated pages. It writes nothing.
+This validates the CSV and compares it with the generated pages without writing or deleting anything.
 
 Its exit codes are:
 
@@ -88,42 +121,110 @@ Its exit codes are:
 | `1` | The CSV is valid, but pages are missing or outdated. |
 | `2` | Validation or synchronisation failed. |
 
-A new or changed CSV commonly produces exit code `1` until the normal synchronisation command has been run.
+A clean checkout normally has no generated event pages, so run the normal synchronisation command before expecting `--check` to pass.
 
-## Content ownership
+### Publication and listing behaviour
+
+- `draft` pages receive `draft: true` and are excluded from production Hugo builds.
+- `published` pages are available normally.
+- `cancelled` pages can remain public and display cancellation notices.
+- `listed: false` excludes a non-draft event from event grids, filters, venue listings, and homepage features, but its direct page can still exist.
+- `featured: true` selects an event for the homepage’s featured-events section, subject to the normal listing and draft rules.
+- `new: true` displays the New tag.
+
+### Wet-weather venues
+
+The CSV contains `venue`, `wet_weather_venue`, and `is_wet_weather`.
+
+When `is_wet_weather` is `true`, `wet_weather_venue` becomes the event’s effective venue. Templates use that effective venue for display, filtering, venue grouping, and venue links. The usual venue remains available separately for explanatory text.
+
+## Other content ownership
 
 | Content | Where to edit it |
 | --- | --- |
-| Event metadata | `data/events.csv` |
-| Description for a page that has not yet been created | The CSV `description` field |
-| Description for an existing page | The Markdown body in its `index.md` |
-| Event images and other bundle files | Beside the event’s `index.md` |
+| Event metadata and descriptions | `data/events.csv` |
+| Generated event pages | Generated by `scripts/sync_events.py`; do not edit |
+| Additional non-generated event bundle files | Beside the event’s generated `index.md` |
+| Homepage welcome, countdown, and artwork settings | `content/_index.md` |
+| Homepage rotating images and quotations | `data/hugo/homepage.yaml` |
+| Venue location descriptions | `data/hugo/venues.yaml` |
+| Printable timetable settings and event overrides | `data/layout.toml` |
 | Site configuration | `hugo.toml` |
 | Appearance and templates | `themes/festival/` |
 
-The generator manages YAML front matter. Manual front-matter edits are unsupported and will be overwritten.
+Event display images referenced by the current templates are resolved below `static/images/events/`. Homepage image paths are relative to the `static/` directory.
 
-For an existing page, the generator preserves:
+The homepage’s visible festival date line is currently hard-coded in `themes/festival/layouts/index.html`; it is not derived from the event CSV.
 
-- The complete Markdown body byte-for-byte.
-- Images and other files in the page bundle.
-- Other dated occurrences of the same production.
+## Venue location descriptions
 
-Changing the CSV `description` does not update an existing page. Edit that page’s Markdown body instead.
+Optional short venue descriptions are stored in:
 
-The generator never deletes content automatically. Removing a CSV row does not delete or reliably unpublish its existing page. Review reported orphans and handle retirement manually.
+```text
+data/hugo/venues.yaml
+```
 
-See [the CSV guide](docs/events-csv.md) before changing IDs, slugs, publication settings, or event descriptions.
+Each key must exactly match the effective venue name used by the events:
+
+```yaml
+Green Court: "A short location description."
+
+Birley's Playing Fields: "A short location description."
+```
+
+Empty or missing descriptions are not rendered. Extra YAML entries do not create venue sections by themselves: venue sections are still derived from listed, non-draft events.
+
+Because wet-weather events use their effective venue, an alternate wet-weather venue needs its own entry if it should display a description.
+
+## Timetables
+
+### Web timetable
+
+The web timetable is generated by Hugo from event content. It is ordered and grouped using each event’s `start` value, with `end` used for event duration where available.
+
+### Printable PDF timetable
+
+Generate the intermediate layout data with:
+
+```bash
+python scripts/layout.py
+```
+
+This reads:
+
+- `data/events.csv`
+- `data/layout.toml`
+
+It writes:
+
+```text
+build/layout.json
+```
+
+`build/layout.json` is generated output and should not be edited manually.
+
+Build the PDF with:
+
+```bash
+mkdir -p static/downloads
+typst compile \
+  --root . \
+  scripts/timetable.typ \
+  static/downloads/kings-week-timetable.pdf
+```
+
+The resulting path matches the download link on the timetable page. Generated PDFs in `static/downloads/` are ignored by Git.
 
 ## Local preview
 
-Start Hugo’s development server:
+Generate event pages, then start Hugo’s development server:
 
 ```bash
+python scripts/sync_events.py
 hugo server
 ```
 
-To include draft pages in the local build:
+To include draft pages locally:
 
 ```bash
 hugo server --buildDrafts
@@ -131,7 +232,7 @@ hugo server --buildDrafts
 
 Hugo normally prints the local address, usually `http://localhost:1313/`.
 
-Draft status does not make the source CSV private. Do not commit unapproved private information to the repository.
+Build the PDF separately if you want to test its download link locally.
 
 ## Tests
 
@@ -143,9 +244,7 @@ python -m unittest discover -s tests -v
 
 The tests use temporary directories and public-safe fixtures. They do not modify the repository’s real event content.
 
-The Hugo site tests build a temporary copy of the site. They are skipped when Hugo is not installed.
-
-To make a missing Hugo executable an error:
+The Hugo site tests build a temporary copy of the site. They are skipped when Hugo is unavailable. To make a missing Hugo executable an error:
 
 ```bash
 HUGO_REQUIRED=1 python -m unittest discover -s tests -v
@@ -157,43 +256,91 @@ If Hugo has a non-standard executable path, set `HUGO_BIN`:
 HUGO_BIN=/path/to/hugo HUGO_REQUIRED=1 python -m unittest discover -s tests -v
 ```
 
+Keep `tests/fixtures/hugo_site_events.csv` fictional; it is test data, not the public programme.
+
 ## Production-style build
 
-Validate the generated content and build the site with:
+From the `website` directory:
 
 ```bash
-python scripts/sync_events.py --check
+python scripts/sync_events.py
+HUGO_REQUIRED=1 python -m unittest discover -s tests -v
+
+python scripts/layout.py
+mkdir -p static/downloads
+typst compile \
+  --root . \
+  scripts/timetable.typ \
+  static/downloads/kings-week-timetable.pdf
+
 hugo --environment production --gc
 ```
 
-Hugo writes the built site to `public/`. This directory is ignored by Git.
+Hugo writes the built site to `public/`, which is ignored by Git.
 
-Draft events are excluded from the production build. Past events remain visible; there is no automatic upcoming-event filter.
-
-Before committing changes, inspect the result:
+Before committing source changes, inspect them:
 
 ```bash
 git diff --check
 git diff
 ```
 
-Review both the public CSV and generated event pages. Check that no private names or contact details have been introduced.
+Review the public CSV and other content for accuracy and for accidentally introduced private information.
+
+## Deployment
+
+GitHub Actions deployment is configured in:
+
+```text
+.github/workflows/deploy.yml
+```
+
+The workflow runs on pushes to `main` and can also be started manually. It:
+
+1. Checks out the repository.
+2. Installs Python and the dependencies in `requirements.txt`.
+3. installs the pinned Hugo and Typst versions.
+4. Generates event pages from the CSV.
+5. Runs the tests with Hugo required.
+6. Generates the printable timetable.
+7. Builds the production Hugo site.
+8. Deploys the site to GitHub Pages.
+
+Generated event pages and printable PDFs therefore do not need to be committed.
+
+If the repository or GitHub Pages location changes, review `baseURL` in `hugo.toml`.
 
 ## Project structure
 
 ```text
 website/
+  .github/
+    workflows/
+      deploy.yml
+  build/
+    layout.json
   content/
     events/
       <slug>/
         index.md
-        optional-image.jpg
+        optional-additional-file
+    timetable/
+    venues/
+    _index.md
+    get-in-touch.md
   data/
+    hugo/
+      homepage.yaml
+      venues.yaml
     events.csv
-  docs/
-    events-csv.md
+    layout.toml
   scripts/
+    layout.py
     sync_events.py
+    timetable.typ
+  static/
+    downloads/
+    images/
   tests/
     fixtures/
       hugo_site_events.csv
@@ -212,45 +359,15 @@ website/
   requirements.txt
 ```
 
-## Common maintenance commands
-
-```bash
-# Create or update pages after editing the public CSV.
-python scripts/sync_events.py
-
-# Confirm that committed generated content is current.
-python scripts/sync_events.py --check
-
-# Run automated tests.
-python -m unittest discover -s tests -v
-
-# Preview locally, including drafts.
-hugo server --buildDrafts
-
-# Build without drafts.
-hugo --environment production --gc
-```
-
 ## Replacing the fictional sample programme
 
-Keep the test fixtures fictional. Replace the main CSV only when its contents are approved for the public repository.
+Replace `data/events.csv` only when its contents are approved for the public repository. Keep the test fixture fictional.
 
-The synchroniser does not delete the old sample bundles when their CSV rows disappear. Remove or retire those known sample pages through a separate, reviewed change before launch.
+After replacing the CSV:
 
-Do not seed real pages with outdated descriptions and expect later CSV edits to update them. Once a page exists, its Markdown body belongs to the maintainer.
-
-## Deployment status
-
-GitHub Actions and GitHub Pages deployment have not yet been configured in this repository.
-
-The deployment workflow will be added as a separate step. It should:
-
-1. Install the documented Python dependencies.
-2. Run the tests.
-3. Run `python scripts/sync_events.py --check`.
-4. Build with a pinned Hugo version.
-5. Deploy only after validation succeeds.
-
-Deployment must not regenerate or mutate event Markdown.
-
-The current `baseURL` in `hugo.toml` is a local-development placeholder. Review it when GitHub Pages is configured; do not invent a production domain.
+1. Run `python scripts/sync_events.py` and review its created, updated, and deleted counts.
+2. Review any remaining non-generated files in old event bundle directories.
+3. Regenerate the printable layout and PDF.
+4. Update homepage dates, countdown settings, welcome text, artwork, images, and quotations as needed.
+5. Review venue names and complete `data/hugo/venues.yaml`.
+6. Run the automated tests and inspect the built site.

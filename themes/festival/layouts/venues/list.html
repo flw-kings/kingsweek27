@@ -4,8 +4,6 @@
     <div class="prose">{{ . }}</div>
   {{ end }}
 
-  
-
   {{ $events := where site.RegularPages "Section" "events" }}
   {{ $events = where $events "Params.listed" "eq" true }}
   {{ $events = where $events "Params.status" "ne" "draft" }}
@@ -18,6 +16,8 @@
   {{ end }}
   {{ $venueNames = sort (uniq $venueNames) }}
 
+  {{ $venueDescriptions := hugo.Data.venues | default dict }}
+
   {{ if $venueNames }}
     <nav class="venue-index" aria-label="Venue shortcuts">
       <ul>
@@ -27,7 +27,10 @@
       </ul>
     </nav>
 
-    <section class="venue-virtual-tour" aria-labelledby="venue-virtual-tour-heading">
+    <section class="venue-virtual-tour">
+      <h2 id="venue-virtual-tour-heading" class="visually-hidden">
+        Virtual tour
+      </h2>
 
       <div class="venue-virtual-tour-frame">
         <iframe
@@ -40,12 +43,17 @@
       </div>
     </section>
 
-        {{ range $venueNames }}
+    {{ range $venueNames }}
       {{ $venueName := . }}
       {{ $venueEvents := where $events "Params.venue" "eq" $venueName }}
 
       <section class="venue-section" id="venue-{{ $venueName | urlize }}">
         <h2>{{ $venueName }}</h2>
+
+        {{ with index $venueDescriptions $venueName }}
+          <div class="venue-location">{{ . | markdownify }}</div>
+        {{ end }}
+
         <div class="event-grid">
           {{ range $venueEvents.ByParam "start" }}
             {{ partial "event-card.html" . }}
@@ -56,8 +64,5 @@
   {{ else }}
     <p>No listed venues yet.</p>
   {{ end }}
-
 </div>
 {{ end }}
-
-
